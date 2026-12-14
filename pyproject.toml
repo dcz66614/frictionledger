@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "frictionledger"
+version = "0.1.0"
+description = "FrictionLedger: per-trade, per-leg transaction-cost ledger with explicit spread-convention semantics (P050 skeleton; business logic lands in later tasks)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "streamlit>=1.37,<2",
+    "plotly>=6,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<10",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

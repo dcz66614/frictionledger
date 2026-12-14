@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "frictionledger.report/v1",
+  "title": "FrictionLedger batch report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "trade_count",
+    "totals",
+    "rows",
+    "validation_summary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "frictionledger.report/v1"
+    },
+    "trade_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gross_pnl",
+        "total_friction",
+        "net_pnl"
+      ],
+      "properties": {
+        "gross_pnl": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+          "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+        },
+        "total_friction": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+          "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+        },
+        "net_pnl": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+          "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trade_id",
+          "spread_convention",
+          "calculation_version",
+          "gross_pnl",
+          "total_friction",
+          "net_pnl",
+          "friction_bps",
+          "entry_ledger",
+          "exit_ledger"
+        ],
+        "properties": {
+          "trade_id": {
+            "type": "string"
+          },
+          "spread_convention": {
+            "enum": [
+              "QUOTE_WIDTH",
+              "PER_FILL_ADVERSE"
+            ]
+          },
+          "calculation_version": {
+            "const": "frictionledger.calc/v1",
+            "description": "Calculation version carried by every output row (\u00a77.2)."
+          },
+          "gross_pnl": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+            "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+          },
+          "total_friction": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+            "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+          },
+          "net_pnl": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+            "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+          },
+          "friction_bps": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+            "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+          },
+          "entry_ledger": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "order_side",
+              "mid_price",
+              "spread_per_fill_bps",
+              "spread_cost",
+              "slippage_cost",
+              "rounding_cost",
+              "fill_price",
+              "commission"
+            ],
+            "properties": {
+              "order_side": {
+                "enum": [
+                  "BUY",
+                  "SELL"
+                ]
+              },
+              "mid_price": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "spread_per_fill_bps": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "spread_cost": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "slippage_cost": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "rounding_cost": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "fill_price": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "commission": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              }
+            }
+          },
+          "exit_ledger": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "order_side",
+              "mid_price",
+              "spread_per_fill_bps",
+              "spread_cost",
+              "slippage_cost",
+              "rounding_cost",
+              "fill_price",
+              "commission"
+            ],
+            "properties": {
+              "order_side": {
+                "enum": [
+                  "BUY",
+                  "SELL"
+                ]
+              },
+              "mid_price": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "spread_per_fill_bps": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "spread_cost": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "slippage_cost": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "rounding_cost": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "fill_price": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "commission": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              }
+            }
+          },
+          "stop_ledger": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "anchor",
+              "anchor_price",
+              "stop_trigger_mid",
+              "exit_fill_price",
+              "exit_spread_cost",
+              "exit_slippage_cost",
+              "exit_rounding_cost",
+              "exit_commission",
+              "net_pnl_at_stop"
+            ],
+            "properties": {
+              "anchor": {
+                "enum": [
+                  "ENTRY_MID",
+                  "ENTRY_FILL"
+                ]
+              },
+              "anchor_price": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "stop_trigger_mid": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "exit_fill_price": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "exit_spread_cost": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "exit_slippage_cost": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "exit_rounding_cost": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "exit_commission": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              },
+              "net_pnl_at_stop": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+                "description": "Decimal value as a decimal string; JSON numbers are not authoritative (\u00a77.2). Grammar: optional minus, digits, optional fraction, optional exponent (0 or 1-3 digits without a leading zero); no surrounding whitespace — identical to the application parser (FIX-T011-9)."
+              }
+            }
+          }
+        }
+      }
+    },
+    "validation_summary": {
+      "type": "string"
+    }
+  }
+}
