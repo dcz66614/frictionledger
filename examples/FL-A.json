@@ -1,0 +1,33 @@
+{
+  "schema": "frictionledger.trade/v1",
+  "trade_id": "FL-A",
+  "currency": "USD",
+  "side": "LONG",
+  "quantity": "10",
+  "multiplier": "1",
+  "spread_convention": "QUOTE_WIDTH",
+  "entry": {
+    "mid_price": "100",
+    "spread_bps": "20",
+    "slippage_bps": "5"
+  },
+  "exit": {
+    "mid_price": "100",
+    "spread_bps": "20",
+    "slippage_bps": "5"
+  },
+  "commission_entry": {
+    "fixed_per_order": "0",
+    "per_unit": "0",
+    "notional_rate": "0.0005",
+    "minimum": "0"
+  },
+  "commission_exit": {
+    "fixed_per_order": "0",
+    "per_unit": "0",
+    "notional_rate": "0.0005",
+    "minimum": "0"
+  },
+  "tick_size": "0",
+  "currency_decimals": 2
+}

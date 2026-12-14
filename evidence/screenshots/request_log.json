@@ -1,0 +1,691 @@
+{
+  "total_requests": 137,
+  "external_requests": [],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/",
+      "resource_type": "document"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/media/SourceSansVF-Upright.ttf.BsWL4Kly.woff2",
+      "resource_type": "font"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/index.B9VuHhD9.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/rolldown-runtime.BCiCTKAo.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/emotion-is-prop-valid.esm.CkL99N7j.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/emotion-styled.browser.esm.DdOkyKg_.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/loglevel.DMC__dHv.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/react-dom.BDXZ-XiQ.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/emotion-react.browser.esm.CEUlsMCX.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/src.ClCGuae5.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/opacities.DhKNnb5h.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/protobuf.BrVScyvG.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/index.esm.DXsdF8JE.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useFloatingOverlay.CP0vnT3Y.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/isSymbol.CmW3dkoN.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/toString.tRXNBxtF.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/isArrayLike.Crw2F5li.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/_isIterateeCall.BUStsXAd.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/isArrayLikeObject.B3Zf3PTL.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/merge.UVaQM33U.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/_baseIsEqual.DbgDhXDg.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/_baseProperty.BV6HSwpm.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/_baseEach.Djjnd8dk.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/preload-helper.DclECHGd.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/_baseFlatten.BT1b7GzZ.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/last.DjMxJDuI.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/types.DosXGzv6.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/utils.B78EbIn7.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/utils.0NA66_kM.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/FlexContext.D-o3eMJx.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Icon.BYKlK623.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/DynamicIcon.DVXbzTTf.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/UriUtil.C29n9yRE.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useCrossOriginAttribute.54coxih1.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useEmotionTheme.CMOlE5Fg.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/styled-components.ClXvg8BW.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useLabel.tlTLYN3h.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/NumberFormatter.nhsGk7J2.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/number.Df23a8RE.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/ProgressBar.6QA0EMl3.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/LiveAnnouncer.DqwBS7wl.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Text.D70btsHu.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useDescription.BCYC8tDd.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/shim.DT7uHSse.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useCollection.1JIuYhOx.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Tooltip.BCQPWTDR.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/BaseButton.Cgm4HJVd.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/lib.DTkPmFNq.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/lib.BRCtjBvA.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/lib.BsvoAB7F.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/space-separated-tokens.tMK6mh18.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/ErrorElement.DS8-NAbb.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/StreamlitMarkdown.eCCPkCpI.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/FormClearHelper.2Q43D8HU.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useTimeout.odDhD3su.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useResizeObserver.CWV4GVHX.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useCopyToClipboard.Cdni2W2w.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useRequiredContext.fKi1tqMI.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Check.esm.CeqZ8xvw.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/ContentCopy.esm.qR7CUFED.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Toolbar.CE-ZIp-g.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/css/index.C1JORDN2.css",
+      "resource_type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/media/MaterialSymbols-Rounded.nEdyypZU.woff2",
+      "resource_type": "font"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/_stcore/health",
+      "resource_type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/_stcore/host-config",
+      "resource_type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Selectbox.CqAp8q_o.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/ErrorOutline.esm.ZmUXaAWX.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Cancel.esm.CtYjHB9o.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useSyncComboBoxEnterTargetFocus.Cq_kLX7V.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/sortBy.C7aKV7br.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/_baseMap.CtM7WTmw.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Autocomplete.egUn8L68.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useMenuTrigger.CI7TsnSx.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useLoadMoreSentinel.Bi_Dl-lj.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useCollator.D1M80SF3.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useFormValidation.CK93w4lT.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useFormReset.BHW0O3Me.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Input.B_hHba2w.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useTextField.3SWSNKHx.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useField.CyYsC4lP.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useFilter.BymgSkkS.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/WidgetLabel.ClR4u5wX.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/styled-components.CJOjTiCa.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/WidgetLabelHelpIcon.BfOsGk2d.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/requiredField.CNcKXcSP.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useBasicWidgetState.zbbQz5Zz.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Button.DRdifTTg.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/ButtonGroup.BoJstECw.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/WidgetLabelHelpIconInline.1KdSDP46.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/TextInput.D7-k5EFQ.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/TextField.udgZ8u2X.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/InputInstructions.CZZBABGU.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useDebouncedCallback.By9MfI_m.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useUpdateUiValue.xw06fDff.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/inputUtils.CnlRnOxS.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/NumberInput._Ke4aeKp.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/sprintfjs.Bn3mg5kT.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Checkbox.Bulw1f67.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/useSlot.DMHxGba7.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/checkboxIndicatorStyles.Bh1cWqAm.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Metric.Bp3CMBUe.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/CustomTheme.C0FuusPC.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/loadVegaEmbed.BJg2MpwX.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/formatNumber.dYv3jx4e.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/numbro.CiThA7ii.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/DataFrame.D6DLi6qN.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/toConsumableArray.DqgkouVA.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Delete.esm.COVCH-YB.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/FileDownload.esm.5wTX0ids.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/_baseAssignValue.DLGCXCW0.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/withFullScreenWrapper.CFYdnf1I.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/Quiver.B1Oe0ADi.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/recordbatch.DwVARGwF.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/serialization.BTiOs3zu.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/range.DL19EGGd.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/unzip.CWcY43jp.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/isString.C7-zy-83.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/moment.4ragD6OA.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/arrowFormatUtils.b9GFFj8S.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/_baseIndexOf.CYLdY-L6.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/_hasUnicode.Cp9Achgk.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/isEmpty.BRd3YYeF.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/formatMoment.CVxEWQ-Q.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/dist.uyZnsyvA.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/reactJsonViewCompat.Cy68_P6R.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/resolveDefaultExport.uGkX5Ctk.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/createDownloadLinkElement.j-TuECff.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/pandasStylerUtils.o8U1s4VR.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/css/DataFrame.DUkanX9_.css",
+      "resource_type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/PlotlyChart.B0eDp72v.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/static/js/DownloadButton.DEbuQ5xf.js",
+      "resource_type": "script"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/media/bfdebafe3274d430bc9513a3c6ffa7c6.json",
+      "resource_type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/media/44c1007529b5e2b90186b252682770bb.csv",
+      "resource_type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/media/72ab83a86929e68ea372a41061c58158.json",
+      "resource_type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/media/38b40f68a07febcec7403edfdd50f05f.csv",
+      "resource_type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/media/d3494a54f15ff91c5029bfe9266e8185.json",
+      "resource_type": "fetch"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8792/media/38b40f68a07febcec7403edfdd50f05f.csv",
+      "resource_type": "fetch"
+    }
+  ]
+}

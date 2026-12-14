@@ -1,0 +1,34 @@
+INTERNAL_ERROR: calculation: boom-internal
+PASS F01 report input exact (gross 1e120, friction 0.01): gross=1E+120 friction=0.01 net=999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.99 conserve=True reconcile=True
+PASS F01 CLI exit 0, no traceback: rc=0 err=
+PASS R01 report input friction=3e117+0.01, components reconcile: friction=3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.01 commission=0.01 reconcile=True
+PASS R01 summary claims component verification: calculation_version=frictionledger.calc/v1; 1 trade(s) calculated; per-trade conservation gross_pnl - net_pnl == total_friction and component sum == total_frict
+PASS SWEEP k=5..50 both shapes exact: bad=[]
+PASS R02 29-digit percent -> fraction exact: frac=0.0100000000000000000000000000001
+PASS R02 roundtrip exact: back=1.00000000000000000000000000001
+PASS R02 multi-shape roundtrips exact: bad=[]
+PASS R02 UI path == direct core (trigger/fill/net): trigger=98.9999999999999999999999999999900 fill=98 net=-20.0000000000000000000000000000000
+PASS R02 direct values match rereview report (98.999..9900/98/-20.99): trigger=98.9999999999999999999999999999900 fill=98 net=-20.0000000000000000000000000000000
+PASS F09 schemas share one decimal pattern: patterns=['^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])']
+PASS F09 parser/schema lexical agreement on samples: mismatches=[]
+PASS F09 quantity ' 10 ' -> reject: got=False
+PASS F09 quantity '1e0001' -> reject: got=False
+PASS F09 quantity '10\n' -> reject: got=False
+PASS F09 quantity '10' -> accept: got=True
+PASS F09 quantity '1e0' -> accept: got=True
+PASS F13 rename failure rolls back old generation: raised=True a=OLD-A b=OLD-B leftovers=[]
+PASS F13 rename failure with no prior targets leaves nothing: raised=True c=False d=False leftovers=[]
+PASS CACHE replaced trade revalidates (tick 101 rejected): INVALID_INPUT: exit: tick rounding would drive the fill price non-positive (§6.2)
+PASS CACHE exponent-floor representation rejected: INVALID_INPUT: entry.mid_price: decimal exponent -159 is below -150 (§7.2 numeric bounds)
+PASS CACHE equal value 1.5E-100 accepted: 
+PASS BPS FL-A bps exactly 40: bps=40.000
+PASS BPS FL-E bps correctly rounded (err<=1e-12): bps=43.986803958812356293112066380085974207737678696391082675197441 err=2.32e-61
+PASS BPS cross-scale bps within 1e-12: bps=30.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000 err=0.00e+00
+PASS X1 SHORT cross-scale + tick conserves+reconciles: gross=1E+120 friction=4500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.01
+PASS X2 stop cross-scale net identity exact: anchor=1.0015000000E+40 trigger=10014999999999999999999999999998998500000.0 net_at_stop=-1502250100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.01
+PASS X3 batch totals cross-scale exact: totals_friction=3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004.01 rows_sum=300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000401/100
+PASS X4 sensitivity cross-scale conserves, cell exact: cells=2 cell20_5=3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.01
+PASS ORACLE extreme shapes match Fraction Oracle: shape0: exact worst=0; shape1: exact worst=0; shape2: exact worst=0
+PASS CLI internal error structured exit 2: rc=2
+
+TOTAL 31 checks, PASS 31, FAIL 0: []

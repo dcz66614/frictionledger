@@ -1,0 +1,40 @@
+{
+  "schema": "frictionledger.report/v1",
+  "trade_count": 1,
+  "totals": {
+    "gross_pnl": "0",
+    "total_friction": "4",
+    "net_pnl": "-4"
+  },
+  "rows": [
+    {
+      "trade_id": "FL-A",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "0",
+      "total_friction": "4",
+      "net_pnl": "-4",
+      "friction_bps": "40",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "100",
+        "spread_per_fill_bps": "10",
+        "spread_cost": "1",
+        "slippage_cost": "0.5",
+        "rounding_cost": "0",
+        "fill_price": "100.15",
+        "commission": "0.5"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "100",
+        "spread_per_fill_bps": "10",
+        "spread_cost": "1",
+        "slippage_cost": "0.5",
+        "rounding_cost": "0",
+        "fill_price": "99.85",
+        "commission": "0.5"
+      }
+    }
+  ],
+  "validation_summary": "calculation_version=frictionledger.calc/v1; 1 trade(s) calculated; per-trade conservation gross_pnl - net_pnl == total_friction holds (§6.5)"
+}

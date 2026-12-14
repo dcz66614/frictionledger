@@ -1,0 +1,2812 @@
+{
+  "schema": "frictionledger.report/v1",
+  "trade_count": 100,
+  "totals": {
+    "gross_pnl": "-2067.44",
+    "total_friction": "4972.049215",
+    "net_pnl": "-7039.489215"
+  },
+  "rows": [
+    {
+      "trade_id": "B-001",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "60.45",
+      "total_friction": "29.439881",
+      "net_pnl": "31.010119",
+      "friction_bps": "58.80695898477684626432476594",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "53.83",
+        "spread_per_fill_bps": "27",
+        "spread_cost": "13.516713",
+        "slippage_cost": "6.007428",
+        "rounding_cost": "0",
+        "fill_price": "53.620063",
+        "commission": "2.49"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "53.18",
+        "spread_per_fill_bps": "1",
+        "spread_cost": "0.494574",
+        "slippage_cost": "4.451166",
+        "rounding_cost": "0",
+        "fill_price": "53.23318",
+        "commission": "2.48"
+      }
+    },
+    {
+      "trade_id": "B-002",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "66.31",
+      "total_friction": "16.0227805",
+      "net_pnl": "50.2872195",
+      "friction_bps": "47.91501345693779904306220096",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "176",
+        "spread_per_fill_bps": "20",
+        "spread_cost": "6.688",
+        "slippage_cost": "0.6688",
+        "rounding_cost": "0",
+        "fill_price": "176.3872",
+        "commission": "1.68"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "179.49",
+        "spread_per_fill_bps": "0.5",
+        "spread_cost": "0.1705155",
+        "slippage_cost": "5.115465",
+        "rounding_cost": "0",
+        "fill_price": "179.2117905",
+        "commission": "1.7"
+      }
+    },
+    {
+      "trade_id": "B-003",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "202.24",
+      "total_friction": "43.813349",
+      "net_pnl": "158.426651",
+      "friction_bps": "94.48029888081426692256269812",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "58.7",
+        "spread_per_fill_bps": "25",
+        "spread_cost": "11.59325",
+        "slippage_cost": "9.2746",
+        "rounding_cost": "0",
+        "fill_price": "58.43585",
+        "commission": "2.31"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "56.14",
+        "spread_per_fill_bps": "28.5",
+        "spread_cost": "12.639921",
+        "slippage_cost": "5.765578",
+        "rounding_cost": "0",
+        "fill_price": "56.372981",
+        "commission": "2.23"
+      }
+    },
+    {
+      "trade_id": "B-004",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "81.9",
+      "total_friction": "16.20351",
+      "net_pnl": "65.69649",
+      "friction_bps": "50.6695373184734886862546437",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "50.76",
+        "spread_per_fill_bps": "19",
+        "spread_cost": "6.075972",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "50.856444",
+        "commission": "1.6"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "52.06",
+        "spread_per_fill_bps": "14",
+        "spread_cost": "4.591692",
+        "slippage_cost": "2.295846",
+        "rounding_cost": "0",
+        "fill_price": "51.950674",
+        "commission": "1.64"
+      }
+    },
+    {
+      "trade_id": "B-005",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-63",
+      "total_friction": "59.8109",
+      "net_pnl": "-122.8109",
+      "friction_bps": "57.39899426114661906681253719",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "165.4",
+        "spread_per_fill_bps": "18",
+        "spread_cost": "18.75636",
+        "slippage_cost": "16.67232",
+        "rounding_cost": "0",
+        "fill_price": "165.96236",
+        "commission": "5.23"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "164.4",
+        "spread_per_fill_bps": "13.5",
+        "spread_cost": "13.98222",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "164.17806",
+        "commission": "5.17"
+      }
+    },
+    {
+      "trade_id": "B-006",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-58.28",
+      "total_friction": "80.447529",
+      "net_pnl": "-138.727529",
+      "friction_bps": "54.53544743489101388205338876",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "156.93",
+        "spread_per_fill_bps": "19",
+        "spread_cost": "28.027698",
+        "slippage_cost": "26.552556",
+        "rounding_cost": "0",
+        "fill_price": "156.349359",
+        "commission": "7.35"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "157.55",
+        "spread_per_fill_bps": "6.5",
+        "spread_cost": "9.626305",
+        "slippage_cost": "1.48097",
+        "rounding_cost": "0",
+        "fill_price": "157.6681625",
+        "commission": "7.41"
+      }
+    },
+    {
+      "trade_id": "B-007",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "9.75",
+      "total_friction": "34.02809",
+      "net_pnl": "-24.27809",
+      "friction_bps": "48.97643155796397446692142173",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "106.89",
+        "spread_per_fill_bps": "19",
+        "spread_cost": "13.200915",
+        "slippage_cost": "0.694785",
+        "rounding_cost": "0",
+        "fill_price": "106.67622",
+        "commission": "3.47"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "106.74",
+        "spread_per_fill_bps": "19",
+        "spread_cost": "13.18239",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "106.942806",
+        "commission": "3.48"
+      }
+    },
+    {
+      "trade_id": "B-008",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "317.72",
+      "total_friction": "172.83952",
+      "net_pnl": "144.88048",
+      "friction_bps": "100.9120409347643063241268258",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "182.21",
+        "spread_per_fill_bps": "36",
+        "spread_cost": "61.659864",
+        "slippage_cost": "3.425548",
+        "rounding_cost": "0",
+        "fill_price": "181.517602",
+        "commission": "8.53"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "178.83",
+        "spread_per_fill_bps": "42",
+        "spread_cost": "70.602084",
+        "slippage_cost": "20.172024",
+        "rounding_cost": "0",
+        "fill_price": "179.795682",
+        "commission": "8.45"
+      }
+    },
+    {
+      "trade_id": "B-009",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "198.09",
+      "total_friction": "60.162461",
+      "net_pnl": "137.927539",
+      "friction_bps": "67.59751126391838293951753351",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "95.7",
+        "spread_per_fill_bps": "21.5",
+        "spread_cost": "19.135215",
+        "slippage_cost": "0.89001",
+        "rounding_cost": "0",
+        "fill_price": "95.484675",
+        "commission": "4.44"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "93.57",
+        "spread_per_fill_bps": "28",
+        "spread_cost": "24.365628",
+        "slippage_cost": "6.961608",
+        "rounding_cost": "0",
+        "fill_price": "93.906852",
+        "commission": "4.37"
+      }
+    },
+    {
+      "trade_id": "B-010",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "67.84",
+      "total_friction": "34.884768",
+      "net_pnl": "32.955232",
+      "friction_bps": "52.33050115207373271889400922",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "104.16",
+        "spread_per_fill_bps": "0.5",
+        "spread_cost": "0.333312",
+        "slippage_cost": "9.332736",
+        "rounding_cost": "0",
+        "fill_price": "104.311032",
+        "commission": "3.34"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "105.22",
+        "spread_per_fill_bps": "17.5",
+        "spread_cost": "11.78464",
+        "slippage_cost": "6.73408",
+        "rounding_cost": "0",
+        "fill_price": "104.930645",
+        "commission": "3.36"
+      }
+    },
+    {
+      "trade_id": "B-011",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-35.64",
+      "total_friction": "20.599188",
+      "net_pnl": "-56.239188",
+      "friction_bps": "47.83878159574171613298776579",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "79.74",
+        "spread_per_fill_bps": "14",
+        "spread_cost": "6.028344",
+        "slippage_cost": "3.875364",
+        "rounding_cost": "0",
+        "fill_price": "79.923402",
+        "commission": "2.16"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "79.08",
+        "spread_per_fill_bps": "12",
+        "spread_cost": "5.124384",
+        "slippage_cost": "1.281096",
+        "rounding_cost": "0",
+        "fill_price": "78.96138",
+        "commission": "2.13"
+      }
+    },
+    {
+      "trade_id": "B-012",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-321.57",
+      "total_friction": "71.2852315",
+      "net_pnl": "-392.8552315",
+      "friction_bps": "46.82938255838626544031038612",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "187.93",
+        "spread_per_fill_bps": "20.5",
+        "spread_cost": "31.2057765",
+        "slippage_cost": "7.611165",
+        "rounding_cost": "0",
+        "fill_price": "187.4507785",
+        "commission": "7.59"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "191.9",
+        "spread_per_fill_bps": "0",
+        "spread_cost": "0",
+        "slippage_cost": "17.09829",
+        "rounding_cost": "0",
+        "fill_price": "192.11109",
+        "commission": "7.78"
+      }
+    },
+    {
+      "trade_id": "B-013",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "247.9",
+      "total_friction": "48.089409",
+      "net_pnl": "199.810591",
+      "friction_bps": "74.9028213898545848753317633",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "86.76",
+        "spread_per_fill_bps": "22",
+        "spread_cost": "14.124528",
+        "slippage_cost": "6.42024",
+        "rounding_cost": "0",
+        "fill_price": "87.037632",
+        "commission": "3.22"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "90.11",
+        "spread_per_fill_bps": "14.5",
+        "spread_cost": "9.668803",
+        "slippage_cost": "11.335838",
+        "rounding_cost": "0",
+        "fill_price": "89.8261535",
+        "commission": "3.32"
+      }
+    },
+    {
+      "trade_id": "B-014",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-83.72",
+      "total_friction": "49.858812",
+      "net_pnl": "-133.578812",
+      "friction_bps": "64.51509269898450358684512903",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "148.62",
+        "spread_per_fill_bps": "1",
+        "spread_cost": "0.772824",
+        "slippage_cost": "11.59236",
+        "rounding_cost": "0",
+        "fill_price": "148.857792",
+        "commission": "3.87"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "147.01",
+        "spread_per_fill_bps": "23",
+        "spread_cost": "17.582396",
+        "slippage_cost": "12.231232",
+        "rounding_cost": "0",
+        "fill_price": "146.436661",
+        "commission": "3.81"
+      }
+    },
+    {
+      "trade_id": "B-015",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-68.25",
+      "total_friction": "37.3918405",
+      "net_pnl": "-105.6418405",
+      "friction_bps": "72.61171925368380987890227515",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "132.04",
+        "spread_per_fill_bps": "20.5",
+        "spread_cost": "10.556598",
+        "slippage_cost": "9.784164",
+        "rounding_cost": "0",
+        "fill_price": "132.561558",
+        "commission": "2.58"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "130.29",
+        "spread_per_fill_bps": "10.5",
+        "spread_cost": "5.3353755",
+        "slippage_cost": "6.605703",
+        "rounding_cost": "0",
+        "fill_price": "129.9838185",
+        "commission": "2.53"
+      }
+    },
+    {
+      "trade_id": "B-016",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "195.8",
+      "total_friction": "51.254375",
+      "net_pnl": "144.545625",
+      "friction_bps": "57.69192888458659522858123737",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "161.53",
+        "spread_per_fill_bps": "8.5",
+        "spread_cost": "7.5515275",
+        "slippage_cost": "10.66098",
+        "rounding_cost": "0",
+        "fill_price": "161.8611365",
+        "commission": "4.45"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "165.09",
+        "spread_per_fill_bps": "21.5",
+        "spread_cost": "19.5218925",
+        "slippage_cost": "4.539975",
+        "rounding_cost": "0",
+        "fill_price": "164.6525115",
+        "commission": "4.53"
+      }
+    },
+    {
+      "trade_id": "B-017",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-85.49",
+      "total_friction": "70.5253345",
+      "net_pnl": "-156.0153345",
+      "friction_bps": "66.21232956449815470093574641",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "128.33",
+        "spread_per_fill_bps": "24.5",
+        "spread_cost": "26.0959055",
+        "slippage_cost": "1.065139",
+        "rounding_cost": "0",
+        "fill_price": "128.6572415",
+        "commission": "5.34"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "127.3",
+        "spread_per_fill_bps": "23",
+        "spread_cost": "24.30157",
+        "slippage_cost": "8.45272",
+        "rounding_cost": "0",
+        "fill_price": "126.90537",
+        "commission": "5.27"
+      }
+    },
+    {
+      "trade_id": "B-018",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-147.84",
+      "total_friction": "47.91932",
+      "net_pnl": "-195.75932",
+      "friction_bps": "127.556272493025831044102302",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "113.84",
+        "spread_per_fill_bps": "37",
+        "spread_cost": "13.899864",
+        "slippage_cost": "6.762096",
+        "rounding_cost": "0",
+        "fill_price": "113.21388",
+        "commission": "1.87"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "118.32",
+        "spread_per_fill_bps": "50",
+        "spread_cost": "19.5228",
+        "slippage_cost": "3.90456",
+        "rounding_cost": "0",
+        "fill_price": "119.02992",
+        "commission": "1.96"
+      }
+    },
+    {
+      "trade_id": "B-019",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-30.42",
+      "total_friction": "44.641782",
+      "net_pnl": "-75.061782",
+      "friction_bps": "118.4581472547942588302724906",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "96.63",
+        "spread_per_fill_bps": "47",
+        "spread_cost": "17.712279",
+        "slippage_cost": "3.014856",
+        "rounding_cost": "0",
+        "fill_price": "96.098535",
+        "commission": "1.87"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "97.41",
+        "spread_per_fill_bps": "39",
+        "spread_cost": "14.816061",
+        "slippage_cost": "5.318586",
+        "rounding_cost": "0",
+        "fill_price": "97.926273",
+        "commission": "1.91"
+      }
+    },
+    {
+      "trade_id": "B-020",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "101.48",
+      "total_friction": "17.179091",
+      "net_pnl": "84.300909",
+      "friction_bps": "19.38297389816969010423130821",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "150.22",
+        "spread_per_fill_bps": "0.5",
+        "spread_cost": "0.443149",
+        "slippage_cost": "3.545192",
+        "rounding_cost": "0",
+        "fill_price": "150.152401",
+        "commission": "4.43"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "148.5",
+        "spread_per_fill_bps": "1",
+        "spread_cost": "0.87615",
+        "slippage_cost": "3.5046",
+        "rounding_cost": "0",
+        "fill_price": "148.57425",
+        "commission": "4.38"
+      }
+    },
+    {
+      "trade_id": "B-021",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-11.25",
+      "total_friction": "46.64826",
+      "net_pnl": "-57.89826",
+      "friction_bps": "97.97070220206029675834042151",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "105.81",
+        "spread_per_fill_bps": "55",
+        "spread_cost": "26.187975",
+        "slippage_cost": "6.189885",
+        "rounding_cost": "0",
+        "fill_price": "106.529508",
+        "commission": "2.4"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "105.56",
+        "spread_per_fill_bps": "16",
+        "spread_cost": "7.60032",
+        "slippage_cost": "1.90008",
+        "rounding_cost": "0",
+        "fill_price": "105.34888",
+        "commission": "2.37"
+      }
+    },
+    {
+      "trade_id": "B-022",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-32.16",
+      "total_friction": "35.003808",
+      "net_pnl": "-67.163808",
+      "friction_bps": "120.7360927152317880794701987",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "120.8",
+        "spread_per_fill_bps": "28",
+        "spread_cost": "8.11776",
+        "slippage_cost": "5.50848",
+        "rounding_cost": "0",
+        "fill_price": "120.23224",
+        "commission": "1.44"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "122.14",
+        "spread_per_fill_bps": "51",
+        "spread_cost": "14.949936",
+        "slippage_cost": "3.517632",
+        "rounding_cost": "0",
+        "fill_price": "122.909482",
+        "commission": "1.47"
+      }
+    },
+    {
+      "trade_id": "B-023",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "319.01",
+      "total_friction": "15.282307",
+      "net_pnl": "303.727693",
+      "friction_bps": "41.04836690840719849583669084",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "51",
+        "spread_per_fill_bps": "9",
+        "spread_cost": "3.3507",
+        "slippage_cost": "5.2122",
+        "rounding_cost": "0",
+        "fill_price": "51.1173",
+        "commission": "1.87"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "55.37",
+        "spread_per_fill_bps": "0",
+        "spread_cost": "0",
+        "slippage_cost": "2.829407",
+        "rounding_cost": "0",
+        "fill_price": "55.331241",
+        "commission": "2.02"
+      }
+    },
+    {
+      "trade_id": "B-024",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "2.5",
+      "total_friction": "17.1514",
+      "net_pnl": "-14.6514",
+      "friction_bps": "67.98018232263178755449861276",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "50.46",
+        "spread_per_fill_bps": "36",
+        "spread_cost": "9.0828",
+        "slippage_cost": "3.5322",
+        "rounding_cost": "0",
+        "fill_price": "50.2077",
+        "commission": "1.26"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "50.41",
+        "spread_per_fill_bps": "8",
+        "spread_cost": "2.0164",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "50.450328",
+        "commission": "1.26"
+      }
+    },
+    {
+      "trade_id": "B-025",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "24.42",
+      "total_friction": "47.502471",
+      "net_pnl": "-23.082471",
+      "friction_bps": "97.26797879463600120401255613",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "147.99",
+        "spread_per_fill_bps": "29",
+        "spread_cost": "14.162643",
+        "slippage_cost": "3.418569",
+        "rounding_cost": "0",
+        "fill_price": "148.522764",
+        "commission": "2.45"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "148.73",
+        "spread_per_fill_bps": "48",
+        "spread_cost": "23.558832",
+        "slippage_cost": "1.472427",
+        "rounding_cost": "0",
+        "fill_price": "147.971477",
+        "commission": "2.44"
+      }
+    },
+    {
+      "trade_id": "B-026",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-62.88",
+      "total_friction": "34.66216",
+      "net_pnl": "-97.54216",
+      "friction_bps": "72.91279617662897145934302639",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "198.08",
+        "spread_per_fill_bps": "7.5",
+        "spread_cost": "3.56544",
+        "slippage_cost": "8.081664",
+        "rounding_cost": "0",
+        "fill_price": "198.565296",
+        "commission": "2.38"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "195.46",
+        "spread_per_fill_bps": "27",
+        "spread_cost": "12.665808",
+        "slippage_cost": "5.629248",
+        "rounding_cost": "0",
+        "fill_price": "194.697706",
+        "commission": "2.34"
+      }
+    },
+    {
+      "trade_id": "B-027",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-161.72",
+      "total_friction": "67.478652",
+      "net_pnl": "-229.198652",
+      "friction_bps": "78.36149665551839464882943144",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "165.6",
+        "spread_per_fill_bps": "19.5",
+        "spread_cost": "16.79184",
+        "slippage_cost": "6.02784",
+        "rounding_cost": "0",
+        "fill_price": "165.16116",
+        "commission": "4.29"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "168.71",
+        "spread_per_fill_bps": "29",
+        "spread_cost": "25.441468",
+        "slippage_cost": "10.527504",
+        "rounding_cost": "0",
+        "fill_price": "169.401711",
+        "commission": "4.4"
+      }
+    },
+    {
+      "trade_id": "B-028",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "293.41",
+      "total_friction": "63.113443",
+      "net_pnl": "230.296557",
+      "friction_bps": "65.26091879382976215342045344",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "158.54",
+        "spread_per_fill_bps": "17.5",
+        "spread_cost": "16.924145",
+        "slippage_cost": "16.440598",
+        "rounding_cost": "0",
+        "fill_price": "159.086963",
+        "commission": "4.85"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "163.35",
+        "spread_per_fill_bps": "12",
+        "spread_cost": "11.95722",
+        "slippage_cost": "7.97148",
+        "rounding_cost": "0",
+        "fill_price": "163.0233",
+        "commission": "4.97"
+      }
+    },
+    {
+      "trade_id": "B-029",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-432.54",
+      "total_friction": "44.1453855",
+      "net_pnl": "-476.6853855",
+      "friction_bps": "70.06859265655182046597707097",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "70.79",
+        "spread_per_fill_bps": "22.5",
+        "spread_cost": "14.1756975",
+        "slippage_cost": "11.340558",
+        "rounding_cost": "0",
+        "fill_price": "70.5033005",
+        "commission": "3.14"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "75.65",
+        "spread_per_fill_bps": "17",
+        "spread_cost": "11.445845",
+        "slippage_cost": "0.673285",
+        "rounding_cost": "0",
+        "fill_price": "75.78617",
+        "commission": "3.37"
+      }
+    },
+    {
+      "trade_id": "B-030",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-333.72",
+      "total_friction": "23.331298",
+      "net_pnl": "-357.051298",
+      "friction_bps": "55.95196504455763715022974282",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "51.48",
+        "spread_per_fill_bps": "8.5",
+        "spread_cost": "3.544398",
+        "slippage_cost": "7.922772",
+        "rounding_cost": "0",
+        "fill_price": "51.62157",
+        "commission": "2.09"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "47.36",
+        "spread_per_fill_bps": "17.5",
+        "spread_cost": "6.71328",
+        "slippage_cost": "1.150848",
+        "rounding_cost": "0",
+        "fill_price": "47.262912",
+        "commission": "1.91"
+      }
+    },
+    {
+      "trade_id": "B-031",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-46.01",
+      "total_friction": "51.54329",
+      "net_pnl": "-97.55329",
+      "friction_bps": "88.46355444949798335192654252",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "135.5",
+        "spread_per_fill_bps": "9",
+        "spread_cost": "5.24385",
+        "slippage_cost": "5.8265",
+        "rounding_cost": "0",
+        "fill_price": "135.75745",
+        "commission": "2.92"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "134.43",
+        "spread_per_fill_bps": "50",
+        "spread_cost": "28.90245",
+        "slippage_cost": "5.78049",
+        "rounding_cost": "0",
+        "fill_price": "133.62342",
+        "commission": "2.87"
+      }
+    },
+    {
+      "trade_id": "B-032",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "173.25",
+      "total_friction": "105.7917215",
+      "net_pnl": "67.4582785",
+      "friction_bps": "76.38396959131378434208255746",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "179.87",
+        "spread_per_fill_bps": "27.5",
+        "spread_cost": "38.0874725",
+        "slippage_cost": "18.004987",
+        "rounding_cost": "0",
+        "fill_price": "180.5984735",
+        "commission": "6.95"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "182.12",
+        "spread_per_fill_bps": "15.5",
+        "spread_cost": "21.736022",
+        "slippage_cost": "14.02324",
+        "rounding_cost": "0",
+        "fill_price": "181.655594",
+        "commission": "6.99"
+      }
+    },
+    {
+      "trade_id": "B-033",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-458.81",
+      "total_friction": "232.365594",
+      "net_pnl": "-691.175594",
+      "friction_bps": "145.394609591458241040388644",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "164.76",
+        "spread_per_fill_bps": "49",
+        "spread_cost": "78.310428",
+        "slippage_cost": "9.589032",
+        "rounding_cost": "0",
+        "fill_price": "163.85382",
+        "commission": "7.95"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "169.49",
+        "spread_per_fill_bps": "58",
+        "spread_cost": "95.355074",
+        "slippage_cost": "32.88106",
+        "rounding_cost": "0",
+        "fill_price": "170.812022",
+        "commission": "8.28"
+      }
+    },
+    {
+      "trade_id": "B-034",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "66.49",
+      "total_friction": "59.122863",
+      "net_pnl": "7.367137",
+      "friction_bps": "89.27210668647710852105689915",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "108.57",
+        "spread_per_fill_bps": "59",
+        "spread_cost": "39.074343",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "109.210563",
+        "commission": "3.33"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "109.66",
+        "spread_per_fill_bps": "13",
+        "spread_cost": "8.696038",
+        "slippage_cost": "4.682482",
+        "rounding_cost": "0",
+        "fill_price": "109.44068",
+        "commission": "3.34"
+      }
+    },
+    {
+      "trade_id": "B-035",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-306",
+      "total_friction": "64.29375",
+      "net_pnl": "-370.29375",
+      "friction_bps": "59.45115608139034911300054094",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "127.23",
+        "spread_per_fill_bps": "28",
+        "spread_cost": "30.28074",
+        "slippage_cost": "7.570185",
+        "rounding_cost": "0",
+        "fill_price": "127.675305",
+        "commission": "5.43"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "123.63",
+        "spread_per_fill_bps": "2",
+        "spread_cost": "2.10171",
+        "slippage_cost": "13.661115",
+        "rounding_cost": "0",
+        "fill_price": "123.444555",
+        "commission": "5.25"
+      }
+    },
+    {
+      "trade_id": "B-036",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-146.16",
+      "total_friction": "37.101064",
+      "net_pnl": "-183.261064",
+      "friction_bps": "38.74930441248966018565711087",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "165.08",
+        "spread_per_fill_bps": "6",
+        "spread_cost": "5.744784",
+        "slippage_cost": "10.532104",
+        "rounding_cost": "0",
+        "fill_price": "165.360636",
+        "commission": "4.8"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "162.56",
+        "spread_per_fill_bps": "7",
+        "spread_cost": "6.599936",
+        "slippage_cost": "4.71424",
+        "rounding_cost": "0",
+        "fill_price": "162.364928",
+        "commission": "4.71"
+      }
+    },
+    {
+      "trade_id": "B-037",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "244.5",
+      "total_friction": "56.11315",
+      "net_pnl": "188.38685",
+      "friction_bps": "68.57283392398875717951851399",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "163.66",
+        "spread_per_fill_bps": "19.5",
+        "spread_cost": "15.95685",
+        "slippage_cost": "11.4562",
+        "rounding_cost": "0",
+        "fill_price": "163.111739",
+        "commission": "4.08"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "158.77",
+        "spread_per_fill_bps": "19",
+        "spread_cost": "15.08315",
+        "slippage_cost": "5.55695",
+        "rounding_cost": "0",
+        "fill_price": "159.182802",
+        "commission": "3.98"
+      }
+    },
+    {
+      "trade_id": "B-038",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-5.88",
+      "total_friction": "7.341048",
+      "net_pnl": "-13.221048",
+      "friction_bps": "64.35451293919629707553124343",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "95.06",
+        "spread_per_fill_bps": "20.5",
+        "spread_cost": "2.338476",
+        "slippage_cost": "0.798504",
+        "rounding_cost": "0",
+        "fill_price": "95.321415",
+        "commission": "0.57"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "94.57",
+        "spread_per_fill_bps": "26",
+        "spread_cost": "2.950584",
+        "slippage_cost": "0.113484",
+        "rounding_cost": "0",
+        "fill_price": "94.314661",
+        "commission": "0.57"
+      }
+    },
+    {
+      "trade_id": "B-039",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-458",
+      "total_friction": "112.5196",
+      "net_pnl": "-570.5196",
+      "friction_bps": "61.73914951989026063100137174",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "182.25",
+        "spread_per_fill_bps": "9.5",
+        "spread_cost": "17.31375",
+        "slippage_cost": "30.9825",
+        "rounding_cost": "0",
+        "fill_price": "181.7670375",
+        "commission": "9.09"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "186.83",
+        "spread_per_fill_bps": "6.5",
+        "spread_cost": "12.14395",
+        "slippage_cost": "33.6294",
+        "rounding_cost": "0",
+        "fill_price": "187.2877335",
+        "commission": "9.36"
+      }
+    },
+    {
+      "trade_id": "B-040",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "107.69",
+      "total_friction": "160.25744",
+      "net_pnl": "-52.56744",
+      "friction_bps": "118.4011962952674228229967669",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "152.08",
+        "spread_per_fill_bps": "34",
+        "spread_cost": "46.019408",
+        "slippage_cost": "4.060536",
+        "rounding_cost": "0",
+        "fill_price": "151.517304",
+        "commission": "6.74"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "150.87",
+        "spread_per_fill_bps": "54",
+        "spread_cost": "72.508122",
+        "slippage_cost": "24.169374",
+        "rounding_cost": "0",
+        "fill_price": "151.956264",
+        "commission": "6.76"
+      }
+    },
+    {
+      "trade_id": "B-041",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "392.16",
+      "total_friction": "101.738816",
+      "net_pnl": "290.421184",
+      "friction_bps": "65.26948901363271852445870088",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "181.25",
+        "spread_per_fill_bps": "18",
+        "spread_cost": "28.0575",
+        "slippage_cost": "21.8225",
+        "rounding_cost": "0",
+        "fill_price": "180.67",
+        "commission": "7.77"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "176.69",
+        "spread_per_fill_bps": "14",
+        "spread_cost": "21.273476",
+        "slippage_cost": "15.19534",
+        "rounding_cost": "0",
+        "fill_price": "177.114056",
+        "commission": "7.62"
+      }
+    },
+    {
+      "trade_id": "B-042",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "52.43",
+      "total_friction": "20.0540945",
+      "net_pnl": "32.3759055",
+      "friction_bps": "44.31697181308906887064517198",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "92.35",
+        "spread_per_fill_bps": "12.5",
+        "spread_cost": "5.6564375",
+        "slippage_cost": "4.977665",
+        "rounding_cost": "0",
+        "fill_price": "92.1329775",
+        "commission": "2.26"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "91.28",
+        "spread_per_fill_bps": "10",
+        "spread_cost": "4.47272",
+        "slippage_cost": "0.447272",
+        "rounding_cost": "0",
+        "fill_price": "91.380408",
+        "commission": "2.24"
+      }
+    },
+    {
+      "trade_id": "B-043",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "94.3",
+      "total_friction": "85.605389",
+      "net_pnl": "8.694611",
+      "friction_bps": "86.8670459757518194253335444",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "120.18",
+        "spread_per_fill_bps": "24",
+        "spread_cost": "23.651424",
+        "slippage_cost": "19.70952",
+        "rounding_cost": "0",
+        "fill_price": "120.708792",
+        "commission": "4.95"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "121.33",
+        "spread_per_fill_bps": "20.5",
+        "spread_cost": "20.395573",
+        "slippage_cost": "11.938872",
+        "rounding_cost": "0",
+        "fill_price": "120.9356775",
+        "commission": "4.96"
+      }
+    },
+    {
+      "trade_id": "B-044",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "0.24",
+      "total_friction": "45.430696",
+      "net_pnl": "-45.190696",
+      "friction_bps": "109.0343682199566077222894227",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "173.61",
+        "spread_per_fill_bps": "42",
+        "spread_cost": "17.499888",
+        "slippage_cost": "7.083288",
+        "rounding_cost": "0",
+        "fill_price": "174.634299",
+        "commission": "2.1"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "173.62",
+        "spread_per_fill_bps": "32",
+        "spread_cost": "13.334016",
+        "slippage_cost": "3.333504",
+        "rounding_cost": "0",
+        "fill_price": "172.92552",
+        "commission": "2.08"
+      }
+    },
+    {
+      "trade_id": "B-045",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "77.47",
+      "total_friction": "67.384467",
+      "net_pnl": "10.085533",
+      "friction_bps": "123.205821262839945440516633",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "89.66",
+        "spread_per_fill_bps": "58",
+        "spread_cost": "31.721708",
+        "slippage_cost": "2.73463",
+        "rounding_cost": "0",
+        "fill_price": "89.095142",
+        "commission": "2.72"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "88.39",
+        "spread_per_fill_bps": "47",
+        "spread_cost": "25.341413",
+        "slippage_cost": "2.156716",
+        "rounding_cost": "0",
+        "fill_price": "88.840789",
+        "commission": "2.71"
+      }
+    },
+    {
+      "trade_id": "B-046",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-101.04",
+      "total_friction": "40.369256",
+      "net_pnl": "-141.409256",
+      "friction_bps": "98.8279866823345084214649432",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "170.2",
+        "spread_per_fill_bps": "48",
+        "spread_cost": "19.60704",
+        "slippage_cost": "4.49328",
+        "rounding_cost": "0",
+        "fill_price": "169.19582",
+        "commission": "2.03"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "174.41",
+        "spread_per_fill_bps": "9",
+        "spread_cost": "3.767256",
+        "slippage_cost": "8.37168",
+        "rounding_cost": "0",
+        "fill_price": "174.915789",
+        "commission": "2.1"
+      }
+    },
+    {
+      "trade_id": "B-047",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "1.68",
+      "total_friction": "2.867712",
+      "net_pnl": "-1.187712",
+      "friction_bps": "52.94107221976074435090828533",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "135.42",
+        "spread_per_fill_bps": "30",
+        "spread_cost": "1.62504",
+        "slippage_cost": "0.216672",
+        "rounding_cost": "0",
+        "fill_price": "134.959572",
+        "commission": "0.27"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "135",
+        "spread_per_fill_bps": "3",
+        "spread_cost": "0.162",
+        "slippage_cost": "0.324",
+        "rounding_cost": "0",
+        "fill_price": "135.1215",
+        "commission": "0.27"
+      }
+    },
+    {
+      "trade_id": "B-048",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-299.52",
+      "total_friction": "51.660448",
+      "net_pnl": "-351.180448",
+      "friction_bps": "40.6864883596383454619916202",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "176.35",
+        "spread_per_fill_bps": "1",
+        "spread_cost": "1.26972",
+        "slippage_cost": "6.3486",
+        "rounding_cost": "0",
+        "fill_price": "176.24419",
+        "commission": "6.34"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "180.51",
+        "spread_per_fill_bps": "13",
+        "spread_cost": "16.895736",
+        "slippage_cost": "14.296392",
+        "rounding_cost": "0",
+        "fill_price": "180.943224",
+        "commission": "6.51"
+      }
+    },
+    {
+      "trade_id": "B-049",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "77.28",
+      "total_friction": "18.608456",
+      "net_pnl": "58.671544",
+      "friction_bps": "64.14762416921761672320123549",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "120.87",
+        "spread_per_fill_bps": "13",
+        "spread_cost": "3.771144",
+        "slippage_cost": "4.061232",
+        "rounding_cost": "0",
+        "fill_price": "120.543651",
+        "commission": "1.45"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "117.65",
+        "spread_per_fill_bps": "24",
+        "spread_cost": "6.77664",
+        "slippage_cost": "1.12944",
+        "rounding_cost": "0",
+        "fill_price": "117.97942",
+        "commission": "1.42"
+      }
+    },
+    {
+      "trade_id": "B-050",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "20.54",
+      "total_friction": "72.957092",
+      "net_pnl": "-52.417092",
+      "friction_bps": "57.45349593572763941454318083",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "160.74",
+        "spread_per_fill_bps": "12",
+        "spread_cost": "15.238152",
+        "slippage_cost": "7.619076",
+        "rounding_cost": "0",
+        "fill_price": "160.450668",
+        "commission": "6.34"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "160.48",
+        "spread_per_fill_bps": "19.5",
+        "spread_cost": "24.721944",
+        "slippage_cost": "12.67792",
+        "rounding_cost": "0",
+        "fill_price": "160.953416",
+        "commission": "6.36"
+      }
+    },
+    {
+      "trade_id": "B-051",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-24.89",
+      "total_friction": "12.451164",
+      "net_pnl": "-37.341164",
+      "friction_bps": "61.25672285031142072792750244",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "106.98",
+        "spread_per_fill_bps": "24",
+        "spread_cost": "4.878288",
+        "slippage_cost": "1.829358",
+        "rounding_cost": "0",
+        "fill_price": "106.626966",
+        "commission": "1.01"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "108.29",
+        "spread_per_fill_bps": "15",
+        "spread_cost": "3.086265",
+        "slippage_cost": "0.617253",
+        "rounding_cost": "0",
+        "fill_price": "108.484922",
+        "commission": "1.03"
+      }
+    },
+    {
+      "trade_id": "B-052",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "18.56",
+      "total_friction": "11.759696",
+      "net_pnl": "6.800304",
+      "friction_bps": "22.02883304110656536138710306",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "92.04",
+        "spread_per_fill_bps": "10",
+        "spread_cost": "5.33832",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "92.13204",
+        "commission": "2.67"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "92.36",
+        "spread_per_fill_bps": "1",
+        "spread_cost": "0.535688",
+        "slippage_cost": "0.535688",
+        "rounding_cost": "0",
+        "fill_price": "92.341528",
+        "commission": "2.68"
+      }
+    },
+    {
+      "trade_id": "B-053",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-219.78",
+      "total_friction": "64.719662",
+      "net_pnl": "-284.499662",
+      "friction_bps": "41.23463855153018771033152262",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "158.54",
+        "spread_per_fill_bps": "9",
+        "spread_cost": "14.125914",
+        "slippage_cost": "15.69546",
+        "rounding_cost": "0",
+        "fill_price": "158.238774",
+        "commission": "7.83"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "160.76",
+        "spread_per_fill_bps": "6",
+        "spread_cost": "9.549144",
+        "slippage_cost": "9.549144",
+        "rounding_cost": "0",
+        "fill_price": "160.952912",
+        "commission": "7.97"
+      }
+    },
+    {
+      "trade_id": "B-054",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-123.12",
+      "total_friction": "86.009592",
+      "net_pnl": "-209.129592",
+      "friction_bps": "110.7474775568225714241567391",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "95.88",
+        "spread_per_fill_bps": "22",
+        "spread_cost": "17.085816",
+        "slippage_cost": "6.213024",
+        "rounding_cost": "0",
+        "fill_price": "96.16764",
+        "commission": "3.89"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "94.36",
+        "spread_per_fill_bps": "57",
+        "spread_cost": "43.566012",
+        "slippage_cost": "11.46474",
+        "rounding_cost": "0",
+        "fill_price": "93.680608",
+        "commission": "3.79"
+      }
+    },
+    {
+      "trade_id": "B-055",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-133.48",
+      "total_friction": "43.395445",
+      "net_pnl": "-176.875445",
+      "friction_bps": "62.97281001401799992454078716",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "146.62",
+        "spread_per_fill_bps": "15.5",
+        "spread_cost": "10.681267",
+        "slippage_cost": "11.714938",
+        "rounding_cost": "0",
+        "fill_price": "146.143485",
+        "commission": "3.43"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "149.46",
+        "spread_per_fill_bps": "17",
+        "spread_cost": "11.941854",
+        "slippage_cost": "2.107386",
+        "rounding_cost": "0",
+        "fill_price": "149.75892",
+        "commission": "3.52"
+      }
+    },
+    {
+      "trade_id": "B-056",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-12.87",
+      "total_friction": "5.016781",
+      "net_pnl": "-17.886781",
+      "friction_bps": "47.8257814808812454121662202",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "80.69",
+        "spread_per_fill_bps": "8",
+        "spread_cost": "0.839176",
+        "slippage_cost": "1.573455",
+        "rounding_cost": "0",
+        "fill_price": "80.875587",
+        "commission": "0.53"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "79.7",
+        "spread_per_fill_bps": "8",
+        "spread_cost": "0.82888",
+        "slippage_cost": "0.72527",
+        "rounding_cost": "0",
+        "fill_price": "79.58045",
+        "commission": "0.52"
+      }
+    },
+    {
+      "trade_id": "B-057",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-112",
+      "total_friction": "55.875388",
+      "net_pnl": "-167.875388",
+      "friction_bps": "100.3343341258269107834194063",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "198.89",
+        "spread_per_fill_bps": "11",
+        "spread_cost": "6.125812",
+        "slippage_cost": "10.024056",
+        "rounding_cost": "0",
+        "fill_price": "198.313219",
+        "commission": "2.78"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "202.89",
+        "spread_per_fill_bps": "53",
+        "spread_cost": "30.108876",
+        "slippage_cost": "3.976644",
+        "rounding_cost": "0",
+        "fill_price": "204.10734",
+        "commission": "2.86"
+      }
+    },
+    {
+      "trade_id": "B-058",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-5.68",
+      "total_friction": "8.668752",
+      "net_pnl": "-14.348752",
+      "friction_bps": "151.6576627011896431070678796",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "71.45",
+        "spread_per_fill_bps": "56",
+        "spread_cost": "3.20096",
+        "slippage_cost": "0.91456",
+        "rounding_cost": "0",
+        "fill_price": "70.93556",
+        "commission": "0.28"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "72.16",
+        "spread_per_fill_bps": "49",
+        "spread_cost": "2.828672",
+        "slippage_cost": "1.15456",
+        "rounding_cost": "0",
+        "fill_price": "72.657904",
+        "commission": "0.29"
+      }
+    },
+    {
+      "trade_id": "B-059",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-61.5",
+      "total_friction": "20.1135",
+      "net_pnl": "-81.6135",
+      "friction_bps": "66.34834240475012370113805047",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "101.05",
+        "spread_per_fill_bps": "17",
+        "spread_cost": "5.15355",
+        "slippage_cost": "3.94095",
+        "rounding_cost": "0",
+        "fill_price": "101.35315",
+        "commission": "1.52"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "99",
+        "spread_per_fill_bps": "15",
+        "spread_cost": "4.455",
+        "slippage_cost": "3.564",
+        "rounding_cost": "0",
+        "fill_price": "98.7327",
+        "commission": "1.48"
+      }
+    },
+    {
+      "trade_id": "B-060",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "80.96",
+      "total_friction": "61.256584",
+      "net_pnl": "19.703416",
+      "friction_bps": "81.91310254819315774834720469",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "169.96",
+        "spread_per_fill_bps": "18.5",
+        "spread_cost": "13.834744",
+        "slippage_cost": "14.95648",
+        "rounding_cost": "0",
+        "fill_price": "170.614346",
+        "commission": "3.75"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "171.8",
+        "spread_per_fill_bps": "20",
+        "spread_cost": "15.1184",
+        "slippage_cost": "9.82696",
+        "rounding_cost": "0",
+        "fill_price": "171.23306",
+        "commission": "3.77"
+      }
+    },
+    {
+      "trade_id": "B-061",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "193.5",
+      "total_friction": "28.117088",
+      "net_pnl": "165.382912",
+      "friction_bps": "41.68594717849422830015804346",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "156.86",
+        "spread_per_fill_bps": "0",
+        "spread_cost": "0",
+        "slippage_cost": "8.093976",
+        "rounding_cost": "0",
+        "fill_price": "157.048232",
+        "commission": "3.38"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "161.36",
+        "spread_per_fill_bps": "12",
+        "spread_cost": "8.326176",
+        "slippage_cost": "4.856936",
+        "rounding_cost": "0",
+        "fill_price": "161.053416",
+        "commission": "3.46"
+      }
+    },
+    {
+      "trade_id": "B-062",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-64.61",
+      "total_friction": "69.397001",
+      "net_pnl": "-134.007001",
+      "friction_bps": "52.22960116385224254548273451",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "146.01",
+        "spread_per_fill_bps": "0",
+        "spread_cost": "0",
+        "slippage_cost": "3.986073",
+        "rounding_cost": "0",
+        "fill_price": "145.966197",
+        "commission": "6.64"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "146.72",
+        "spread_per_fill_bps": "23",
+        "spread_cost": "30.708496",
+        "slippage_cost": "21.362432",
+        "rounding_cost": "0",
+        "fill_price": "147.292208",
+        "commission": "6.7"
+      }
+    },
+    {
+      "trade_id": "B-063",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-268.24",
+      "total_friction": "29.429412",
+      "net_pnl": "-297.669412",
+      "friction_bps": "45.97368684154617143856930402",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "114.31",
+        "spread_per_fill_bps": "1.5",
+        "spread_cost": "0.960204",
+        "slippage_cost": "1.920408",
+        "rounding_cost": "0",
+        "fill_price": "114.2585605",
+        "commission": "3.2"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "119.1",
+        "spread_per_fill_bps": "21",
+        "spread_cost": "14.00616",
+        "slippage_cost": "6.00264",
+        "rounding_cost": "0",
+        "fill_price": "119.4573",
+        "commission": "3.34"
+      }
+    },
+    {
+      "trade_id": "B-064",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-345.04",
+      "total_friction": "65.800444",
+      "net_pnl": "-410.840444",
+      "friction_bps": "47.93993996619455615783645159",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "180.6",
+        "spread_per_fill_bps": "2.5",
+        "spread_cost": "3.4314",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "180.64515",
+        "commission": "6.86"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "176.06",
+        "spread_per_fill_bps": "28.5",
+        "spread_cost": "38.134596",
+        "slippage_cost": "10.704448",
+        "rounding_cost": "0",
+        "fill_price": "175.417381",
+        "commission": "6.67"
+      }
+    },
+    {
+      "trade_id": "B-065",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-115.7",
+      "total_friction": "22.69971",
+      "net_pnl": "-138.39971",
+      "friction_bps": "45.40123604944197767910716429",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "192.3",
+        "spread_per_fill_bps": "8",
+        "spread_cost": "3.99984",
+        "slippage_cost": "6.99972",
+        "rounding_cost": "0",
+        "fill_price": "191.87694",
+        "commission": "2.49"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "196.75",
+        "spread_per_fill_bps": "3",
+        "spread_cost": "1.53465",
+        "slippage_cost": "5.1155",
+        "rounding_cost": "0",
+        "fill_price": "197.005775",
+        "commission": "2.56"
+      }
+    },
+    {
+      "trade_id": "B-066",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-122.32",
+      "total_friction": "84.627376",
+      "net_pnl": "-206.947376",
+      "friction_bps": "136.5239533323008621134685871",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "140.88",
+        "spread_per_fill_bps": "53",
+        "spread_cost": "32.853216",
+        "slippage_cost": "3.09936",
+        "rounding_cost": "0",
+        "fill_price": "141.697104",
+        "commission": "3.12"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "138.1",
+        "spread_per_fill_bps": "51",
+        "spread_cost": "30.98964",
+        "slippage_cost": "11.54516",
+        "rounding_cost": "0",
+        "fill_price": "137.1333",
+        "commission": "3.02"
+      }
+    },
+    {
+      "trade_id": "B-067",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-345.8",
+      "total_friction": "33.52101",
+      "net_pnl": "-379.32101",
+      "friction_bps": "36.02163167057104171591910421",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "132.94",
+        "spread_per_fill_bps": "15.5",
+        "spread_cost": "14.42399",
+        "slippage_cost": "0.93058",
+        "rounding_cost": "0",
+        "fill_price": "132.720649",
+        "commission": "4.65"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "137.88",
+        "spread_per_fill_bps": "5",
+        "spread_cost": "4.8258",
+        "slippage_cost": "3.86064",
+        "rounding_cost": "0",
+        "fill_price": "138.004092",
+        "commission": "4.83"
+      }
+    },
+    {
+      "trade_id": "B-068",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "13.5",
+      "total_friction": "12.66305",
+      "net_pnl": "0.83695",
+      "friction_bps": "58.15407577497129735935706085",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "87.1",
+        "spread_per_fill_bps": "13",
+        "spread_cost": "2.83075",
+        "slippage_cost": "2.613",
+        "rounding_cost": "0",
+        "fill_price": "87.31775",
+        "commission": "1.09"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "87.64",
+        "spread_per_fill_bps": "15",
+        "spread_cost": "3.2865",
+        "slippage_cost": "1.7528",
+        "rounding_cost": "0",
+        "fill_price": "87.438428",
+        "commission": "1.09"
+      }
+    },
+    {
+      "trade_id": "B-069",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "35.25",
+      "total_friction": "24.312865",
+      "net_pnl": "10.937135",
+      "friction_bps": "102.9835228837071393777664824",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "157.39",
+        "spread_per_fill_bps": "27",
+        "spread_cost": "6.374295",
+        "slippage_cost": "0.47217",
+        "rounding_cost": "0",
+        "fill_price": "156.933569",
+        "commission": "1.18"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "155.04",
+        "spread_per_fill_bps": "58",
+        "spread_cost": "13.48848",
+        "slippage_cost": "1.62792",
+        "rounding_cost": "0",
+        "fill_price": "156.04776",
+        "commission": "1.17"
+      }
+    },
+    {
+      "trade_id": "B-070",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "143.64",
+      "total_friction": "75.246328",
+      "net_pnl": "68.393672",
+      "friction_bps": "64.64794405209890544186126433",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "153.15",
+        "spread_per_fill_bps": "27",
+        "spread_cost": "31.42638",
+        "slippage_cost": "5.8197",
+        "rounding_cost": "0",
+        "fill_price": "152.65992",
+        "commission": "5.8"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "151.26",
+        "spread_per_fill_bps": "13",
+        "spread_cost": "14.944488",
+        "slippage_cost": "11.49576",
+        "rounding_cost": "0",
+        "fill_price": "151.607898",
+        "commission": "5.76"
+      }
+    },
+    {
+      "trade_id": "B-071",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-25.35",
+      "total_friction": "54.127921",
+      "net_pnl": "-79.477921",
+      "friction_bps": "73.15107838804671145365816741",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "189.73",
+        "spread_per_fill_bps": "25",
+        "spread_cost": "18.498675",
+        "slippage_cost": "1.479894",
+        "rounding_cost": "0",
+        "fill_price": "189.217729",
+        "commission": "3.69"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "190.38",
+        "spread_per_fill_bps": "29",
+        "spread_cost": "21.531978",
+        "slippage_cost": "5.197374",
+        "rounding_cost": "0",
+        "fill_price": "191.065368",
+        "commission": "3.73"
+      }
+    },
+    {
+      "trade_id": "B-072",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-213.18",
+      "total_friction": "38.929522",
+      "net_pnl": "-252.109522",
+      "friction_bps": "39.43268303553340626392771768",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "173.2",
+        "spread_per_fill_bps": "3",
+        "spread_cost": "2.96172",
+        "slippage_cost": "5.92344",
+        "rounding_cost": "0",
+        "fill_price": "173.35588",
+        "commission": "4.94"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "169.46",
+        "spread_per_fill_bps": "4",
+        "spread_cost": "3.863688",
+        "slippage_cost": "16.420674",
+        "rounding_cost": "0",
+        "fill_price": "169.104134",
+        "commission": "4.82"
+      }
+    },
+    {
+      "trade_id": "B-073",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-259.88",
+      "total_friction": "137.345994",
+      "net_pnl": "-397.225994",
+      "friction_bps": "131.3373119770499641405689696",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "117.5",
+        "spread_per_fill_bps": "54",
+        "spread_cost": "56.4705",
+        "slippage_cost": "7.32025",
+        "rounding_cost": "0",
+        "fill_price": "118.21675",
+        "commission": "5.26"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "114.58",
+        "spread_per_fill_bps": "54",
+        "spread_cost": "55.067148",
+        "slippage_cost": "8.158096",
+        "rounding_cost": "0",
+        "fill_price": "113.869604",
+        "commission": "5.07"
+      }
+    },
+    {
+      "trade_id": "B-074",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-20.76",
+      "total_friction": "2.066406",
+      "net_pnl": "-22.826406",
+      "friction_bps": "55.08653230966090850927703135",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "62.52",
+        "spread_per_fill_bps": "22",
+        "spread_cost": "0.825264",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "62.382456",
+        "commission": "0.19"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "65.98",
+        "spread_per_fill_bps": "4.5",
+        "spread_cost": "0.178146",
+        "slippage_cost": "0.672996",
+        "rounding_cost": "0",
+        "fill_price": "66.121857",
+        "commission": "0.2"
+      }
+    },
+    {
+      "trade_id": "B-075",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-121.68",
+      "total_friction": "8.512702",
+      "net_pnl": "-130.192702",
+      "friction_bps": "44.78342434477026188146417937",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "73.11",
+        "spread_per_fill_bps": "2",
+        "spread_cost": "0.380172",
+        "slippage_cost": "1.520688",
+        "rounding_cost": "0",
+        "fill_price": "73.03689",
+        "commission": "0.95"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "77.79",
+        "spread_per_fill_bps": "6",
+        "spread_cost": "1.213524",
+        "slippage_cost": "3.438318",
+        "rounding_cost": "0",
+        "fill_price": "77.968917",
+        "commission": "1.01"
+      }
+    },
+    {
+      "trade_id": "B-076",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "159.12",
+      "total_friction": "26.992192",
+      "net_pnl": "132.127808",
+      "friction_bps": "59.54440208951009459268671467",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "125.92",
+        "spread_per_fill_bps": "23.5",
+        "spread_cost": "10.652832",
+        "slippage_cost": "2.26656",
+        "rounding_cost": "0",
+        "fill_price": "125.561128",
+        "commission": "2.26"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "121.5",
+        "spread_per_fill_bps": "14",
+        "spread_cost": "6.1236",
+        "slippage_cost": "3.4992",
+        "rounding_cost": "0",
+        "fill_price": "121.7673",
+        "commission": "2.19"
+      }
+    },
+    {
+      "trade_id": "B-077",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-341.76",
+      "total_friction": "108.860288",
+      "net_pnl": "-450.620288",
+      "friction_bps": "73.54788775024862714576036667",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "154.18",
+        "spread_per_fill_bps": "7",
+        "spread_cost": "10.360896",
+        "slippage_cost": "1.480128",
+        "rounding_cost": "0",
+        "fill_price": "154.303344",
+        "commission": "7.41"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "150.62",
+        "spread_per_fill_bps": "45",
+        "spread_cost": "65.06784",
+        "slippage_cost": "17.351424",
+        "rounding_cost": "0",
+        "fill_price": "149.761466",
+        "commission": "7.19"
+      }
+    },
+    {
+      "trade_id": "B-078",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "475.3",
+      "total_friction": "118.55184",
+      "net_pnl": "356.74816",
+      "friction_bps": "97.2907071788020339227857783",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "124.34",
+        "spread_per_fill_bps": "23",
+        "spread_cost": "28.026236",
+        "slippage_cost": "9.748256",
+        "rounding_cost": "0",
+        "fill_price": "124.725454",
+        "commission": "6.11"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "129.19",
+        "spread_per_fill_bps": "54",
+        "spread_cost": "68.367348",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "128.492374",
+        "commission": "6.3"
+      }
+    },
+    {
+      "trade_id": "B-079",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "16.24",
+      "total_friction": "18.877716",
+      "net_pnl": "-2.637716",
+      "friction_bps": "68.77528744844872560877865376",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "98.03",
+        "spread_per_fill_bps": "4",
+        "spread_cost": "1.097936",
+        "slippage_cost": "5.48968",
+        "rounding_cost": "0",
+        "fill_price": "97.794728",
+        "commission": "1.37"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "97.45",
+        "spread_per_fill_bps": "15",
+        "spread_cost": "4.0929",
+        "slippage_cost": "5.4572",
+        "rounding_cost": "0",
+        "fill_price": "97.791075",
+        "commission": "1.37"
+      }
+    },
+    {
+      "trade_id": "B-080",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "74",
+      "total_friction": "33.6348",
+      "net_pnl": "40.3652",
+      "friction_bps": "117.3579902302861130495464061",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "71.65",
+        "spread_per_fill_bps": "51",
+        "spread_cost": "14.6166",
+        "slippage_cost": "2.0062",
+        "rounding_cost": "0",
+        "fill_price": "72.06557",
+        "commission": "1.44"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "73.5",
+        "spread_per_fill_bps": "38",
+        "spread_cost": "11.172",
+        "slippage_cost": "2.94",
+        "rounding_cost": "0",
+        "fill_price": "73.1472",
+        "commission": "1.46"
+      }
+    },
+    {
+      "trade_id": "B-081",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-208.12",
+      "total_friction": "69.190946",
+      "net_pnl": "-277.310946",
+      "friction_bps": "106.1756362548241811360131356",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "151.55",
+        "spread_per_fill_bps": "29",
+        "spread_cost": "18.898285",
+        "slippage_cost": "11.078305",
+        "rounding_cost": "0",
+        "fill_price": "152.24713",
+        "commission": "3.27"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "146.71",
+        "spread_per_fill_bps": "41",
+        "spread_cost": "25.864973",
+        "slippage_cost": "6.939383",
+        "rounding_cost": "0",
+        "fill_price": "145.947108",
+        "commission": "3.14"
+      }
+    },
+    {
+      "trade_id": "B-082",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "14.55",
+      "total_friction": "6.8501475",
+      "net_pnl": "7.6998525",
+      "friction_bps": "59.59500195745791465483492105",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "76.63",
+        "spread_per_fill_bps": "16.5",
+        "spread_cost": "1.8965925",
+        "slippage_cost": "0.91956",
+        "rounding_cost": "0",
+        "fill_price": "76.4422565",
+        "commission": "0.57"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "75.66",
+        "spread_per_fill_bps": "11.5",
+        "spread_cost": "1.305135",
+        "slippage_cost": "1.58886",
+        "rounding_cost": "0",
+        "fill_price": "75.852933",
+        "commission": "0.57"
+      }
+    },
+    {
+      "trade_id": "B-083",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "81.31",
+      "total_friction": "54.66472",
+      "net_pnl": "26.64528",
+      "friction_bps": "100.2049753541974853765794302",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "116.07",
+        "spread_per_fill_bps": "25",
+        "spread_cost": "13.638225",
+        "slippage_cost": "9.273993",
+        "rounding_cost": "0",
+        "fill_price": "115.582506",
+        "commission": "2.72"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "114.34",
+        "spread_per_fill_bps": "47",
+        "spread_cost": "25.257706",
+        "slippage_cost": "1.074796",
+        "rounding_cost": "0",
+        "fill_price": "114.900266",
+        "commission": "2.7"
+      }
+    },
+    {
+      "trade_id": "B-084",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-55.48",
+      "total_friction": "76.12753",
+      "net_pnl": "-131.60753",
+      "friction_bps": "61.1413066175785554345486496",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "163.83",
+        "spread_per_fill_bps": "19.5",
+        "spread_cost": "24.279606",
+        "slippage_cost": "6.22554",
+        "rounding_cost": "0",
+        "fill_price": "163.4286165",
+        "commission": "6.21"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "164.56",
+        "spread_per_fill_bps": "7.5",
+        "spread_cost": "9.37992",
+        "slippage_cost": "23.762464",
+        "rounding_cost": "0",
+        "fill_price": "164.996084",
+        "commission": "6.27"
+      }
+    },
+    {
+      "trade_id": "B-085",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-162.24",
+      "total_friction": "55.054368",
+      "net_pnl": "-217.294368",
+      "friction_bps": "112.0594672051064938448511692",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "94.48",
+        "spread_per_fill_bps": "34",
+        "spread_cost": "16.704064",
+        "slippage_cost": "4.421664",
+        "rounding_cost": "0",
+        "fill_price": "94.073736",
+        "commission": "2.45"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "97.6",
+        "spread_per_fill_bps": "56",
+        "spread_cost": "28.42112",
+        "slippage_cost": "0.50752",
+        "rounding_cost": "0",
+        "fill_price": "98.15632",
+        "commission": "2.55"
+      }
+    },
+    {
+      "trade_id": "B-086",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "318.5",
+      "total_friction": "55.96727",
+      "net_pnl": "262.53273",
+      "friction_bps": "40.60395249461320255083903451",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "140.65",
+        "spread_per_fill_bps": "10",
+        "spread_cost": "13.7837",
+        "slippage_cost": "12.40533",
+        "rounding_cost": "0",
+        "fill_price": "140.382765",
+        "commission": "6.88"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "137.4",
+        "spread_per_fill_bps": "10",
+        "spread_cost": "13.4652",
+        "slippage_cost": "2.69304",
+        "rounding_cost": "0",
+        "fill_price": "137.56488",
+        "commission": "6.74"
+      }
+    },
+    {
+      "trade_id": "B-087",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "9.84",
+      "total_friction": "28.864462",
+      "net_pnl": "-19.024462",
+      "friction_bps": "47.95390424989325841763287873",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "146.81",
+        "spread_per_fill_bps": "2",
+        "spread_cost": "1.203842",
+        "slippage_cost": "4.213447",
+        "rounding_cost": "0",
+        "fill_price": "146.677871",
+        "commission": "3.01"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "146.57",
+        "spread_per_fill_bps": "13",
+        "spread_cost": "7.812181",
+        "slippage_cost": "9.614992",
+        "rounding_cost": "0",
+        "fill_price": "146.995053",
+        "commission": "3.01"
+      }
+    },
+    {
+      "trade_id": "B-088",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "145.6",
+      "total_friction": "28.018206",
+      "net_pnl": "117.581794",
+      "friction_bps": "67.15837639862318910056664014",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "80.23",
+        "spread_per_fill_bps": "6",
+        "spread_cost": "2.503176",
+        "slippage_cost": "7.926724",
+        "rounding_cost": "0",
+        "fill_price": "80.029425",
+        "commission": "2.08"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "77.43",
+        "spread_per_fill_bps": "29.5",
+        "spread_cost": "11.877762",
+        "slippage_cost": "1.610544",
+        "rounding_cost": "0",
+        "fill_price": "77.6893905",
+        "commission": "2.02"
+      }
+    },
+    {
+      "trade_id": "B-089",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "4.44",
+      "total_friction": "0.752942",
+      "net_pnl": "3.687058",
+      "friction_bps": "91.53197179674203744225626064",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "82.26",
+        "spread_per_fill_bps": "18",
+        "spread_cost": "0.148068",
+        "slippage_cost": "0.074034",
+        "rounding_cost": "0",
+        "fill_price": "82.482102",
+        "commission": "0.04"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "86.7",
+        "spread_per_fill_bps": "36",
+        "spread_cost": "0.31212",
+        "slippage_cost": "0.13872",
+        "rounding_cost": "0",
+        "fill_price": "86.24916",
+        "commission": "0.04"
+      }
+    },
+    {
+      "trade_id": "B-090",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-13.02",
+      "total_friction": "4.746343",
+      "net_pnl": "-17.766343",
+      "friction_bps": "51.76059456040480708412397217",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "152.83",
+        "spread_per_fill_bps": "22.5",
+        "spread_cost": "2.063205",
+        "slippage_cost": "0.733584",
+        "rounding_cost": "0",
+        "fill_price": "153.2961315",
+        "commission": "0.46"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "150.66",
+        "spread_per_fill_bps": "6.5",
+        "spread_cost": "0.587574",
+        "slippage_cost": "0.45198",
+        "rounding_cost": "0",
+        "fill_price": "150.486741",
+        "commission": "0.45"
+      }
+    },
+    {
+      "trade_id": "B-091",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-118.4",
+      "total_friction": "73.706",
+      "net_pnl": "-192.106",
+      "friction_bps": "49.68318593615185504745470233",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "185.44",
+        "spread_per_fill_bps": "6.5",
+        "spread_cost": "9.64288",
+        "slippage_cost": "1.48352",
+        "rounding_cost": "0",
+        "fill_price": "185.57908",
+        "commission": "7.42"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "183.96",
+        "spread_per_fill_bps": "29.5",
+        "spread_cost": "43.41456",
+        "slippage_cost": "4.41504",
+        "rounding_cost": "0",
+        "fill_price": "183.36213",
+        "commission": "7.33"
+      }
+    },
+    {
+      "trade_id": "B-092",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "59.94",
+      "total_friction": "37.233476",
+      "net_pnl": "22.706524",
+      "friction_bps": "91.38619149301720540951819945",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "50.3",
+        "spread_per_fill_bps": "33",
+        "spread_cost": "13.44519",
+        "slippage_cost": "5.29659",
+        "rounding_cost": "0",
+        "fill_price": "50.06862",
+        "commission": "2.03"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "49.56",
+        "spread_per_fill_bps": "24",
+        "spread_cost": "9.634464",
+        "slippage_cost": "4.817232",
+        "rounding_cost": "0",
+        "fill_price": "49.738416",
+        "commission": "2.01"
+      }
+    },
+    {
+      "trade_id": "B-093",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-170.24",
+      "total_friction": "10.545391",
+      "net_pnl": "-180.785391",
+      "friction_bps": "43.6680235206426767153919417",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "63.55",
+        "spread_per_fill_bps": "7.5",
+        "spread_cost": "1.811175",
+        "slippage_cost": "1.69043",
+        "rounding_cost": "0",
+        "fill_price": "63.6421475",
+        "commission": "1.21"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "59.07",
+        "spread_per_fill_bps": "17",
+        "spread_cost": "3.815922",
+        "slippage_cost": "0.897864",
+        "rounding_cost": "0",
+        "fill_price": "58.945953",
+        "commission": "1.12"
+      }
+    },
+    {
+      "trade_id": "B-094",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "18",
+      "total_friction": "18.73262",
+      "net_pnl": "-0.73262",
+      "friction_bps": "92.67151479172850499653705353",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "101.07",
+        "spread_per_fill_bps": "47",
+        "spread_cost": "9.50058",
+        "slippage_cost": "2.22354",
+        "rounding_cost": "0",
+        "fill_price": "100.483794",
+        "commission": "1"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "100.17",
+        "spread_per_fill_bps": "21",
+        "spread_cost": "4.20714",
+        "slippage_cost": "0.80136",
+        "rounding_cost": "0",
+        "fill_price": "100.420425",
+        "commission": "1"
+      }
+    },
+    {
+      "trade_id": "B-095",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-12.33",
+      "total_friction": "7.062823",
+      "net_pnl": "-19.392823",
+      "friction_bps": "41.22711379622333129031316581",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "190.35",
+        "spread_per_fill_bps": "5",
+        "spread_cost": "0.856575",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "190.254825",
+        "commission": "0.86"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "191.72",
+        "spread_per_fill_bps": "24",
+        "spread_cost": "4.141152",
+        "slippage_cost": "0.345096",
+        "rounding_cost": "0",
+        "fill_price": "192.218472",
+        "commission": "0.86"
+      }
+    },
+    {
+      "trade_id": "B-096",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "58.93",
+      "total_friction": "33.078091",
+      "net_pnl": "25.851909",
+      "friction_bps": "65.58116633358710823499555894",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "71.04",
+        "spread_per_fill_bps": "2",
+        "spread_cost": "1.008768",
+        "slippage_cost": "3.026304",
+        "rounding_cost": "0",
+        "fill_price": "71.096832",
+        "commission": "2.52"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "71.87",
+        "spread_per_fill_bps": "29",
+        "spread_cost": "14.798033",
+        "slippage_cost": "9.184986",
+        "rounding_cost": "0",
+        "fill_price": "71.532211",
+        "commission": "2.54"
+      }
+    },
+    {
+      "trade_id": "B-097",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "-7.2",
+      "total_friction": "13.504792",
+      "net_pnl": "-20.704792",
+      "friction_bps": "53.41409315276547272497152259",
+      "entry_ledger": {
+        "order_side": "BUY",
+        "mid_price": "158.02",
+        "spread_per_fill_bps": "11",
+        "spread_cost": "2.781152",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "158.193822",
+        "commission": "1.27"
+      },
+      "exit_ledger": {
+        "order_side": "SELL",
+        "mid_price": "157.57",
+        "spread_per_fill_bps": "25.5",
+        "spread_cost": "6.428856",
+        "slippage_cost": "1.764784",
+        "rounding_cost": "0",
+        "fill_price": "157.0578975",
+        "commission": "1.26"
+      }
+    },
+    {
+      "trade_id": "B-098",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "-136",
+      "total_friction": "142.20861",
+      "net_pnl": "-278.20861",
+      "friction_bps": "84.11898389000127176417351595",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "198.89",
+        "spread_per_fill_bps": "59",
+        "spread_cost": "99.743335",
+        "slippage_cost": "3.38113",
+        "rounding_cost": "0",
+        "fill_price": "197.676771",
+        "commission": "8.4"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "200.49",
+        "spread_per_fill_bps": "13",
+        "spread_cost": "22.154145",
+        "slippage_cost": "0",
+        "rounding_cost": "0",
+        "fill_price": "200.750637",
+        "commission": "8.53"
+      }
+    },
+    {
+      "trade_id": "B-099",
+      "spread_convention": "QUOTE_WIDTH",
+      "gross_pnl": "31.85",
+      "total_friction": "5.56227",
+      "net_pnl": "26.28773",
+      "friction_bps": "66.61480975820069701433550102",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "64.23",
+        "spread_per_fill_bps": "24",
+        "spread_cost": "2.003976",
+        "slippage_cost": "1.252485",
+        "rounding_cost": "0",
+        "fill_price": "63.979503",
+        "commission": "0.42"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "61.78",
+        "spread_per_fill_bps": "0.5",
+        "spread_cost": "0.040157",
+        "slippage_cost": "1.445652",
+        "rounding_cost": "0",
+        "fill_price": "61.894293",
+        "commission": "0.4"
+      }
+    },
+    {
+      "trade_id": "B-100",
+      "spread_convention": "PER_FILL_ADVERSE",
+      "gross_pnl": "53.25",
+      "total_friction": "93.355675",
+      "net_pnl": "-40.105675",
+      "friction_bps": "133.4701193795124740867824719",
+      "entry_ledger": {
+        "order_side": "SELL",
+        "mid_price": "93.26",
+        "spread_per_fill_bps": "52",
+        "spread_cost": "36.3714",
+        "slippage_cost": "4.89615",
+        "rounding_cost": "0",
+        "fill_price": "92.709766",
+        "commission": "3.48"
+      },
+      "exit_ledger": {
+        "order_side": "BUY",
+        "mid_price": "92.55",
+        "spread_per_fill_bps": "59",
+        "spread_cost": "40.953375",
+        "slippage_cost": "4.16475",
+        "rounding_cost": "0",
+        "fill_price": "93.151575",
+        "commission": "3.49"
+      }
+    }
+  ],
+  "validation_summary": "calculation_version=frictionledger.calc/v1; 100 trade(s) calculated; per-trade conservation gross_pnl - net_pnl == total_friction holds (§6.5)"
+}

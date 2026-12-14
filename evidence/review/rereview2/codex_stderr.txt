@@ -1,0 +1,3541 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.3
+--------
+workdir: /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: none
+reasoning summaries: none
+session id: 01a27583-1525-7b40-b542-3b5270bc760a
+--------
+user
+You are an independent code reviewer doing an AUTHORIZED DEFENSIVE code review. Context first: this is our own project (P050 FrictionLedger, a local trading-cost calculator) at a frozen candidate commit, and this review is part of its pre-release quality gate. Your work is READ-ONLY analysis of the local copy plus small local behavioral test scripts that assert what the code returns. You are NOT interacting with any live service, NOT contacting any third party, and NOT modifying any file in the repository. If you find a defect, the outcome is a fix task for the maintainers so the defect gets corrected before release — that is the entire purpose.
+
+Repository (read-only): /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+This is the SECOND RE-REVIEW. First re-review (base c6fddd8, report evidence/review/REVIEW_REPORT_REREVIEW.md) left: F01 [P0] OPEN (precision sizing ignored intermediate product magnitude; cross-scale sums rounded; legal input crashed CLI with a RuntimeError traceback), R01 [P0] (cross-scale 0.01 fee silently lost in friction sum while summary claimed "verified exactly"), R02 [P0] (UI stop percent conversion rounded at ambient 28-digit context; end-to-end money differed by 9.99), R03 [P1] (V09 performance gate FAIL, medians 5.22s/3.13s vs 3s threshold), F09 [P2] residual (parser accepted " 10 " and "1e0001" that the published schema rejects), F13 [P3] residual (dual export rename phase not transactional). Fix commit ccff16a (FIX-T011-6..9 + F13) claims all six closed. Current HEAD: ccff16a. Python venv: .venv/bin/python (run local behavioral test scripts with it; write scratch scripts under /tmp only).
+
+Use your tools: READ the review packs release/REVIEW_PACK_01.md .. release/REVIEW_PACK_20.md (full current source text; release/REVIEW_INDEX.md lists every file with SHA-256), READ the fix diff (`git diff c6fddd8..ccff16a` — 17 files; key files: src/frictionledger/core/prices.py (graph precision propagation), core/ledger.py (conservation + component-reconciliation guards), core/stops.py, core/fees.py, core/rounding.py, core/sensitivity.py, validation.py (lexical grammar, integer-pair fill check, identity validation cache), cli.py (internal-error fallback), io/json_io.py (rename transaction), ui/components.py (exponent-shift percent conversion), examples/schema/*.json, tests/unit/test_fix_t011_6789.py), READ the frozen specs PROJECT_BOOK.md and IMPLEMENTATION_PLAN.md, and RUN local behavioral test scripts to confirm or refute each closure. Do not just reason from this summary.
+
+Findings to adjudicate one by one (CLOSED or OPEN, each with a local behavioral test you ran):
+- F01 [P0] Repro: FL-A with quantity=multiplier=1e40, entry mid 1e40, exit mid 2e40, spread/slippage 0, entry fixed_per_order 0.01. Exact: gross 1e120, friction 0.01, net needs 123 digits. Pre-fix: RuntimeError traceback, CLI exit 1.
+- R01 [P0] Repro: quantity=multiplier=both mids=1e40, FL-A spread/slippage kept, notional_rate 0, entry fixed 0.01. Exact friction = 3e117 + 0.01 with component sum equal. Pre-fix: friction 3E+117 (0.01 silently lost), summary still claimed verified.
+- R02 [P0] Repro: stop percent input "1.00000000000000000000000000001" (29 sig digits). Exact fraction 0.0100000000000000000000000000001. End-to-end (mid 100, zero costs, tick 1, ENTRY_MID stop): direct core trigger 98.999...9900, exit_fill 98; pre-fix UI path trigger 99.00, fill 99.
+- R03 [P1] V09: 10,000-trade core calculate_batch median <= 3s (scripts/benchmark_10k.py). Fix claims medians 1.47-1.72s controlled, CPU time 1.36s. Re-run the official script yourself and report the median and machine load (uptime). Judge severity if your median exceeds 3s: distinguish code cost from shared-VM load (e.g. also report process CPU time).
+- F09 [P2] Parser vs published schema lexical agreement. Pre-fix mismatches: " 10 " and "1e0001" accepted by parser, rejected by schema. Fix claims parser tightened (no strip, exponent 0 or 1-3 digits no leading zero, whole-string anchor) and all three schemas carry the identical pattern. Test a lexical sample set against BOTH the parser (via quantity field) and the schema patterns (evaluate the pattern text from the schema JSON).
+- F13 [P3] Dual export atomicity. Fix claims rename-phase transaction with backups + rollback. Test by injecting a failure on the second install rename (mock os.replace) with and without pre-existing targets; assert old generation intact and no temp/backup leftovers.
+
+Incremental review of the fix diff — hunt for NEW defects the fixes may have introduced, anchored to BOOK §6 (formulas) and §11 (V01-V14 thresholds):
+1. Graph precision propagation (prices.py _Bound/trade_required_precision): is the bound derivation sound for every §6 node (add/sub carry, mul digit sums, halving, /10000, tick fill, quantize, max, zero-flag handling)? Any quantity whose exact digit count can exceed its bound (e.g. fee minimum/max interplay, stop trigger with loss_pct near 0.5, sensitivity cells, batch totals over 10,000 rows, friction_bps terminating-quotient exactness and 1e-12 accuracy at extreme magnitudes)? Run cross-scale probes beyond k=50 shapes the bounds allow (adjusted exponent up to 100, 50-digit coefficients, micro scales 1e-100).
+2. Guards (ledger/stops re-measure at precision+60): are conservation and component-reconciliation guards genuine checks, or can they pass tautologically? Does the batch guard cover totals as well as rows?
+3. Validation identity cache (validation.py): is identity-keyed caching sound? Probe dataclasses.replace revalidation, representation-sensitive bounds (Decimal("15"+"0"*58+"E-159") vs Decimal("1.5E-100")), and any path where a mutated or rebuilt trade skips checks. Assess the object.__setattr__ caveat severity.
+4. Integer-pair fill check replacing the Fraction check: equivalence to exact rational arithmetic for all §6.2 formations (SHORT, stop legs, tick boundaries, adverse exactly 1)? Any parse-accept/calculate-fail divergence?
+5. Lexical grammar change: any legitimate in-spec input now wrongly rejected (e.g. "1e001" style inputs in examples/goldens/UI state round-trips, report read-back of values the writer emits)? Do writer-emitted strings always satisfy the new grammar (decimal_str output shapes, exponent forms)?
+6. UI exponent-shift conversion: exactness at 50-digit percents, exponent-floor edge (percent whose fraction exponent < -150), display round-trip state_from_trade -> percent -> fraction identity.
+7. Rename transaction (json_io.atomic_write_many): failure modes — failure during backup phase, failure removing backups on success path, same target twice, cross-directory pairs, pre-existing backup-name collisions, leftover files.
+8. Performance changes: any correctness risk from skipping contexts when ambient precision suffices, lru_cache keyed by value (Decimal hash/equality across representations), or merged fee checks?
+
+Frozen anchors: BOOK §6.1-§6.6 formulas (spread conventions, fill formation + tick direction, per-leg costs, HALF_UP commissions, conservation, stop anchors), §7.2 numeric/output contract, §11 V01-V14 thresholds; PLAN §5.3 (Decimal main vs Decimal Golden exact; Fraction Oracle tolerance 1e-12).
+
+Severity scale: P0 wrong money math on plausible inputs / conservation violated / crash or runaway resources on valid input / frozen formula implemented incorrectly. P1 validation gap producing silently wrong reports, gate vacuity hiding a defect class, frozen acceptance threshold (V01-V14) not met. P2 narrow edge-case defect, misleading contract surface, test weakness not currently hiding a wrong result. P3 style/minor robustness.
+
+Output format (exactly this structure):
+1. First line: VERDICT: P0=<n> P1=<n> P2=<n> P3=<n>
+2. Then one block per finding F01, R01, R02, R03, F09, F13:
+   <id> CLOSED|OPEN [severity if OPEN]
+   Evidence: <what the fixed code does, file:line>
+   Local behavioral test: <script/inputs you ran, observed vs expected>
+3. Then one block per NEW finding (id S01, S02, ...):
+   FINDING S<nn> [P0|P1|P2|P3] <short title>
+   Anchor: <spec section>
+   Location: <file:line>
+   Evidence: <precise>
+   Local behavioral test: <script/inputs, observed vs expected>
+   Impact: <plain-language consequence>
+4. Then "CHECKED AND CLEAN" for incremental areas 1-8 with tool evidence.
+5. Then "COVERAGE" stating which packs/files you actually read.
+
+If you find zero open P0/P1, say so plainly in the VERDICT counts. Every CLOSED/OPEN call needs tool evidence. Do not modify any repository file.
+
+2026-12-14T17:04:19.649714Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+codex
+I’ll check the frozen commit and review materials, then run local probes with the project venv. I’ll keep scratch output under `/tmp` and disable Python bytecode writes.
+exec
+/bin/bash -lc 'export PYTHONDONTWRITEBYTECODE=1; git rev-parse HEAD; git diff --stat c6fddd8..ccff16a; wc -c release/*md PROJECT_BOOK.md IMPLEMENTATION_PLAN.md; cat scripts/benchmark_10k.py; head -15 release/REVIEW_INDEX.md' in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 64ms:
+ccff16a6564ddf997aed00b4199179c3b630ca3e
+ evidence/performance/BENCHMARK.md       |   6 +-
+ evidence/performance/benchmark_10k.json |  12 +-
+ examples/schema/batch.schema.json       |  72 ++--
+ examples/schema/report.schema.json      | 116 +++----
+ examples/schema/trade.schema.json       |  72 ++--
+ src/frictionledger/cli.py               |  12 +-
+ src/frictionledger/core/fees.py         |  81 +++--
+ src/frictionledger/core/ledger.py       | 155 ++++++---
+ src/frictionledger/core/prices.py       | 579 +++++++++++++++++++++++++++++---
+ src/frictionledger/core/rounding.py     |  36 +-
+ src/frictionledger/core/sensitivity.py  |  30 +-
+ src/frictionledger/core/stops.py        |  39 ++-
+ src/frictionledger/io/json_io.py        |  68 +++-
+ src/frictionledger/validation.py        | 144 ++++++--
+ tests/unit/test_fix_t011_235.py         |   8 +-
+ tests/unit/test_fix_t011_6789.py        | 531 +++++++++++++++++++++++++++++
+ ui/components.py                        |  25 +-
+ 17 files changed, 1638 insertions(+), 348 deletions(-)
+ 19026 release/REVIEW_INDEX.md
+ 21628 release/REVIEW_PACK_01.md
+ 40210 release/REVIEW_PACK_02.md
+ 40223 release/REVIEW_PACK_03.md
+ 30442 release/REVIEW_PACK_04.md
+ 29750 release/REVIEW_PACK_05.md
+ 38660 release/REVIEW_PACK_06.md
+ 39713 release/REVIEW_PACK_07.md
+ 14750 release/REVIEW_PACK_08.md
+ 31732 release/REVIEW_PACK_09.md
+ 25714 release/REVIEW_PACK_10.md
+ 27443 release/REVIEW_PACK_11.md
+ 38817 release/REVIEW_PACK_12.md
+ 37973 release/REVIEW_PACK_13.md
+ 27748 release/REVIEW_PACK_14.md
+ 33996 release/REVIEW_PACK_15.md
+ 40437 release/REVIEW_PACK_16.md
+ 34783 release/REVIEW_PACK_17.md
+ 26028 release/REVIEW_PACK_18.md
+ 33399 release/REVIEW_PACK_19.md
+ 40305 release/REVIEW_PACK_20.md
+ 30803 PROJECT_BOOK.md
+ 32554 IMPLEMENTATION_PLAN.md
+736134 total
+"""10,000-trade core benchmark (P050-T010, V09).
+
+    python scripts/benchmark_10k.py
+
+Generates 10,000 deterministic synthetic trades (seed 20261129,
+integer-only generation, decimal-string inputs), parses them once,
+then times the core ``calculate_batch`` three times and reports the
+median against the frozen threshold of 3 seconds. The VM
+environment (CPU, RAM, Python) is recorded with the result. The
+threshold is never adjusted here: a median above 3 s writes FAIL
+and exits non-zero for the coordinator to route into a FIX task.
+
+Outputs: ``evidence/performance/BENCHMARK.md`` and
+``evidence/performance/benchmark_10k.json``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import random
+import statistics
+import sys
+import time
+from decimal import Decimal
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from frictionledger.core.ledger import calculate_batch  # noqa: E402
+from frictionledger.io import decimal_str  # noqa: E402
+from frictionledger.validation import parse_trade  # noqa: E402
+
+SEED = 20261129
+TRADE_COUNT = 10_000
+RUNS = 3
+THRESHOLD_SECONDS = 3.0
+
+
+def _money(rng: random.Random, lo_cents: int, hi_cents: int) -> str:
+    cents = rng.randint(lo_cents, hi_cents)
+    return f"{cents // 100}.{cents % 100:02d}"
+
+
+def _bps(rng: random.Random, hi: int) -> str:
+    if rng.random() < 0.08:
+        return "0"
+    value = rng.randint(0, hi * 2)
+    return str(value // 2) if value % 2 == 0 else f"{value // 2}.5"
+
+
+def _commission(rng: random.Random) -> dict:
+    return {
+        "fixed_per_order": rng.choice(["0", "0", "0.25", "0.50", "1", "1.99"]),
+        "per_unit": rng.choice(["0", "0", "0.001", "0.01", "0.02"]),
+        "notional_rate": rng.choice(["0", "0.0001", "0.0005", "0.001", "0.0025"]),
+        "minimum": rng.choice(["0", "0", "0.50", "1.00", "2.50"]),
+    }
+
+
+def generate_trade_dicts(seed: int = SEED, count: int = TRADE_COUNT) -> list[dict]:
+    rng = random.Random(seed)
+    dicts: list[dict] = []
+    for index in range(count):
+        case = {
+            "schema": "frictionledger.trade/v1",
+            "trade_id": f"BENCH-{index:05d}",
+            "currency": "USD",
+            "side": rng.choice(["LONG", "SHORT"]),
+            "quantity": str(rng.randint(1, 500)),
+            "multiplier": rng.choice(["1", "1", "1", "10", "100", "0.5", "2.5"]),
+            "spread_convention": rng.choice(["QUOTE_WIDTH", "PER_FILL_ADVERSE"]),
+            "entry": {
+                "mid_price": _money(rng, 1000, 200000),
+                "spread_bps": _bps(rng, 200),
+                "slippage_bps": _bps(rng, 100),
+            },
+            "exit": {
+                "mid_price": _money(rng, 1000, 200000),
+                "spread_bps": _bps(rng, 200),
+                "slippage_bps": _bps(rng, 100),
+            },
+            "commission_entry": _commission(rng),
+            "commission_exit": _commission(rng),
+            "tick_size": rng.choice(["0", "0", "0.01", "0.05", "0.10", "0.25"]),
+            "currency_decimals": rng.choice([2, 2, 2, 0, 3, 4]),
+        }
+        if rng.random() < 0.3:
+            case["stop"] = {
+                "loss_pct": rng.choice(["0.005", "0.01", "0.02", "0.05", "0.1"]),
+                "anchor": rng.choice(["ENTRY_MID", "ENTRY_FILL"]),
+            }
+        dicts.append(case)
+    return dicts
+
+
+def environment() -> dict:
+    cpu_model = "unknown"
+    try:
+        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("model name"):
+                cpu_model = line.split(":", 1)[1].strip()
+                break
+    except OSError:
+        pass
+    ram_total = "unknown"
+    try:
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("MemTotal:"):
+                ram_total = line.split(":", 1)[1].strip()
+                break
+    except OSError:
+        pass
+    return {
+        "platform": platform.platform(),
+        "cpu_model": cpu_model,
+        "cpu_count": os.cpu_count(),
+        "ram_total": ram_total,
+        "python": platform.python_version(),
+        "python_executable": sys.executable,
+    }
+
+
+def main() -> int:
+    env = environment()
+    trade_dicts = generate_trade_dicts()
+
+    parse_start = time.perf_counter()
+    trades = [parse_trade(data) for data in trade_dicts]
+    parse_seconds = time.perf_counter() - parse_start
+
+    timings: list[float] = []
+    checksums: list[str] = []
+    for _ in range(RUNS):
+        start = time.perf_counter()
+        report = calculate_batch(trades)
+        timings.append(time.perf_counter() - start)
+        assert report.trade_count == TRADE_COUNT
+        for row in report.rows:
+            assert row.gross_pnl - row.net_pnl == row.total_friction, row.trade_id
+        checksum_source = "|".join(
+            decimal_str(value)
+            for value in (
+                report.totals.gross_pnl,
+                report.totals.total_friction,
+                report.totals.net_pnl,
+            )
+        )
+        checksums.append(hashlib.sha256(checksum_source.encode("utf-8")).hexdigest())
+
+    median = statistics.median(timings)
+    passed = median <= THRESHOLD_SECONDS and len(set(checksums)) == 1
+    result = {
+        "seed": SEED,
+        "trades": TRADE_COUNT,
+        "runs": RUNS,
+        "threshold_seconds": THRESHOLD_SECONDS,
+        "parse_seconds": round(parse_seconds, 4),
+        "calculate_seconds": [round(value, 4) for value in timings],
+        "median_seconds": round(median, 4),
+        "totals_checksum_sha256": checksums[0],
+        "checksums_identical": len(set(checksums)) == 1,
+        "conservation_rows_checked": TRADE_COUNT,
+        "environment": env,
+        "verdict": "PASS" if passed else "FAIL",
+    }
+
+    out_dir = ROOT / "evidence" / "performance"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "benchmark_10k.json").write_text(
+        json.dumps(result, indent=2) + "\n", encoding="utf-8"
+    )
+    lines = [
+        "# Benchmark — 10,000-trade core calculation (V09)",
+        "",
+        f"- Verdict: **{result['verdict']}** (median {result['median_seconds']}s "
+        f"vs threshold {THRESHOLD_SECONDS}s)",
+        f"- Seed: {SEED}; trades: {TRADE_COUNT}; runs: {RUNS} (median reported)",
+        f"- Parse time (excluded from gate): {result['parse_seconds']}s",
+        "- Calculate times: " + ", ".join(f"{value}s" for value in result["calculate_seconds"]),
+        f"- Totals checksum (SHA-256, identical across runs): `{checksums[0]}`",
+        f"- Conservation checked on all {TRADE_COUNT} rows per run: "
+        "`gross_pnl - net_pnl == total_friction`",
+        "",
+        "## VM environment",
+        "",
+        f"- Platform: {env['platform']}",
+        f"- CPU: {env['cpu_model']} ({env['cpu_count']} logical cores)",
+        f"- RAM total: {env['ram_total']}",
+        f"- Python: {env['python']} ({env['python_executable']})",
+        "",
+        "Generation is deterministic (seed 20261129, integer-only); "
+        "inputs mix LONG/SHORT, both spread conventions, tick on/off, "
+        "stop on/off and varied commissions. Reproduce with "
+        "`python scripts/benchmark_10k.py`.",
+        "",
+    ]
+    (out_dir / "BENCHMARK.md").write_text("\n".join(lines), encoding="utf-8")
+
+    print(json.dumps(result, indent=2))
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+# REVIEW_INDEX — P050 FrictionLedger T011 independent review
+
+- Git commit (base under review): `ccff16a6564ddf997aed00b4199179c3b630ca3e`
+- Inventory files: 74; total bytes: 640588
+- Review packs: 20 (REVIEW_PACK_01.md, REVIEW_PACK_02.md, REVIEW_PACK_03.md, REVIEW_PACK_04.md, REVIEW_PACK_05.md, REVIEW_PACK_06.md, REVIEW_PACK_07.md, REVIEW_PACK_08.md, REVIEW_PACK_09.md, REVIEW_PACK_10.md, REVIEW_PACK_11.md, REVIEW_PACK_12.md, REVIEW_PACK_13.md, REVIEW_PACK_14.md, REVIEW_PACK_15.md, REVIEW_PACK_16.md, REVIEW_PACK_17.md, REVIEW_PACK_18.md, REVIEW_PACK_19.md, REVIEW_PACK_20.md)
+- Reviewer: Codex gpt-6.3-astra re-review session (18/18 packs processed, hashes verified) + T011 re-review agent independent reproduction and diff inspection
+- Review date: 2026-12-14
+- Coverage rule: every inventory file must appear in packs with full
+  line coverage; `scripts/verify_review_coverage.py` enforces it.
+- Read status: a pack counts as READ only when listed in
+  `evidence/review/read_status.json` after the reviewer confirms
+  reading it; filename presence alone is not read evidence (PLAN §12.1).
+
+## Pack read status
+
+
+exec
+/bin/bash -lc "uptime; .venv/bin/python -B -c 'import scripts.benchmark_10k as b,time
+from unittest.mock import patch
+f=b.calculate_batch
+def timed(t):
+ s=time.process_time();r=f(t);print(\"cpu\",time.process_time()-s);return r
+b.calculate_batch=timed
+with patch.object(b.Path,\"mkdir\"),patch.object(b.Path,\"write_text\"): b.main()'; uptime" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; head -10 release/REVIEW_PACK_01.md; grep -nE '"'^(def |class |    def |@)'"' tests/unit/test_fix_t011_6789.py; cat -n src/frictionledger/core/prices.py | grep -Ev '"'^ *[0-9]+'"\\s*(#|"'$)'"' | tail -270" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 0ms:
+# REVIEW_PACK_01.md — P050 FrictionLedger T011 review pack 1/20
+
+## FILE: .streamlit/config.toml LINES 1-9 FILE_SHA256 0e4d491ea08e6975f83616772111d1c068af6489662a19cd7717d360ce1693ca FILE_BYTES 242
+
+```text
+# FrictionLedger Streamlit configuration (P050-T008): local-only, headless,
+# no usage statistics — the app must run fully offline on 127.0.0.1.
+[browser]
+gatherUsageStats = false
+
+59:def fla(**overrides) -> dict:
+65:def _comm(fixed: str = "0", notional: str = "0") -> dict:
+74:def _components(ledger) -> list[Decimal]:
+88:def _assert_exact_ledger(ledger) -> None:
+99:def test_fix6_f01_reproduction_input_exact():
+119:def test_fix6_f01_cli_no_traceback(tmp_path, capsys):
+136:def test_fix6_cli_internal_error_structured(monkeypatch, tmp_path, capsys):
+140:    def boom(trades):
+153:def test_fix6_r01_reproduction_input_reconciles():
+170:@pytest.mark.parametrize("k", range(5, 51))
+171:def test_fix6_cross_scale_sweep_all_exact(k):
+184:def test_fix6_extreme_shapes_match_fraction_oracle():
+227:@pytest.mark.parametrize(
+238:def test_fix7_percent_roundtrip_preserves_digits(percent):
+244:def test_fix7_fraction_to_percent_preserves_digits():
+249:def test_fix7_ui_stop_matches_direct_core():
+275:def _programmatic_trade(**overrides) -> TradeInput:
+295:def test_fix8_validation_cache_revalidates_replaced_trade():
+310:def test_fix8_validation_cache_is_representation_sensitive():
+325:def _fraction_reference_accepts(trade: TradeInput) -> bool:
+328:    def formed(mid, spread_bps, slippage_bps, u):
+368:def test_fix8_fill_check_matches_fraction_reference():
+410:def _schema_patterns(name: str) -> set[str]:
+413:    def walk(node):
+435:def test_fix9_all_schema_patterns_identical():
+444:@pytest.mark.parametrize("sample", _LEXICAL_SAMPLES)
+445:def test_fix9_parser_and_schema_agree(sample):
+456:@pytest.mark.parametrize("sample", _LEXICAL_SAMPLES)
+457:def test_fix9_output_parser_and_report_schema_agree(sample):
+468:def test_fix9_trade_document_level():
+479:def test_f13_rename_failure_rolls_back(tmp_path, monkeypatch):
+486:    def failing_replace(src, dst):
+502:def test_f13_rename_failure_removes_new_files(tmp_path, monkeypatch):
+507:    def failing_replace(src, dst):
+520:def test_f13_successful_export_leaves_no_backups(tmp_path):
+   388	        friction[2],
+   389	        net[2],
+   390	        denominator[2],
+   391	        bps_dig,
+   392	    )
+   393	    if trade.stop is not None:
+   394	        dig = max(dig, _stop_graph(trade, trade.stop))
+   395	    return max(_MIN_PRECISION, dig + _PRECISION_MARGIN)
+   398	def trade_required_precision(trade: TradeInput) -> int:
+   399	    """Precision exact for the full §6 calculation over ``trade``.
+   401	    Cached by trade value (FIX-T011-8): the bound depends only on the
+   402	    input values, and repeated calculation of the same trade (batch
+   403	    re-runs, convention comparisons) reuses it.
+   404	    """
+   405	    return _trade_precision_cached(trade)
+   408	def leg_required_precision(
+   409	    leg: LegInput,
+   410	    convention: SpreadConvention,
+   411	    quantity: Decimal,
+   412	    multiplier: Decimal,
+   413	    tick_size: Decimal,
+   414	) -> int:
+   415	    """Precision exact for one leg's §6.2/§6.3 price formation."""
+   416	    dig, _fill, _s, _l, _r = _leg_graph(
+   417	        _bound_of(leg.mid_price),
+   418	        _bound_of(leg.spread_bps),
+   419	        _bound_of(leg.slippage_bps),
+   420	        convention,
+   421	        _bound_of(quantity),
+   422	        _bound_of(multiplier),
+   423	        _bound_of(tick_size),
+   424	        tick_active=tick_size > 0,
+   425	    )
+   426	    return max(_MIN_PRECISION, dig + _PRECISION_MARGIN)
+   429	def fee_required_precision(
+   430	    schedule: CommissionSchedule,
+   431	    quantity: Decimal,
+   432	    multiplier: Decimal,
+   433	    fill_price: Decimal,
+   434	    currency_decimals: int,
+   435	) -> int:
+   436	    """Precision exact for one §6.4 fee (raw fee graph + quantize)."""
+   437	    dig, _fee = _fee_graph(
+   438	        schedule,
+   439	        _bound_of(quantity),
+   440	        _bound_of(multiplier),
+   441	        _bound_of(fill_price),
+   442	        currency_decimals,
+   443	    )
+   444	    return max(_MIN_PRECISION, dig + _PRECISION_MARGIN)
+   447	def span_precision(values: tuple[Decimal, ...] | list[Decimal], *, carry: int = 12) -> int:
+   448	    """Precision exact for sums/differences of ``values`` only.
+   450	    A sum's exact digit count is ``max_top - min_exp + 1`` plus carry
+   451	    for the number of terms; ``carry`` defaults to 12, covering sums
+   452	    of up to 10,000 terms (batch totals) with margin.
+   453	    """
+   457	    highest: int | None = None
+   458	    lowest: int | None = None
+   459	    for value in values:
+   460	        _sign, digits, exponent = value.as_tuple()
+   461	        top = exponent + len(digits) - 1
+   462	        if highest is None or top > highest:
+   463	            highest = top
+   464	        if lowest is None or exponent < lowest:
+   465	            lowest = exponent
+   466	    if highest is None or lowest is None:
+   467	        return _MIN_PRECISION
+   468	    return max(_MIN_PRECISION, highest - lowest + 1 + carry)
+   471	def required_precision(*values: Decimal) -> int:
+   472	    """Conservative precision for ``+``/``-``/``*`` expressions over ``values``.
+   474	    Generic fallback for callers without a known computation graph
+   475	    (the §6 paths use the graph bounds above). Soundness: every node
+   476	    of an expression tree over these leaves has ``top`` at most the
+   477	    sum of the positive leaf tops plus the leaf count, and ``exp`` at
+   478	    least the sum of the negative leaf exps, so its digit count is at
+   479	    most ``hi - lo + 1``; the sum of leaf digit counts and the margin
+   480	    cover halving, quantize exponents and carry.
+   481	    """
+   482	    total_digits = 0
+   483	    positive_tops = 0
+   484	    negative_exps = 0
+   485	    count = 0
+   486	    for value in values:
+   487	        if not isinstance(value, Decimal) or not value.is_finite():
+   488	            continue
+   489	        bound = _bound_of(value)
+   490	        total_digits += bound[2]
+   491	        positive_tops += max(bound[0], 0)
+   492	        negative_exps += min(bound[1], 0)
+   493	        count += 1
+   494	    span = positive_tops + count - negative_exps + 1
+   495	    return max(_MIN_PRECISION, span + total_digits + _PRECISION_MARGIN)
+   498	def trade_precision_values(trade: TradeInput) -> tuple[Decimal, ...]:
+   499	    """Every Decimal operand a §6 calculation over ``trade`` touches."""
+   500	    values: list[Decimal] = [
+   501	        trade.quantity,
+   502	        trade.multiplier,
+   503	        trade.tick_size,
+   504	        trade.entry.mid_price,
+   505	        trade.entry.spread_bps,
+   506	        trade.entry.slippage_bps,
+   507	        trade.exit.mid_price,
+   508	        trade.exit.spread_bps,
+   509	        trade.exit.slippage_bps,
+   510	    ]
+   511	    for schedule in (trade.commission_entry, trade.commission_exit):
+   512	        values.extend(
+   513	            (
+   514	                schedule.fixed_per_order,
+   515	                schedule.per_unit,
+   516	                schedule.notional_rate,
+   517	                schedule.minimum,
+   518	            )
+   519	        )
+   520	    if trade.stop is not None:
+   521	        values.append(trade.stop.loss_pct)
+   522	    return tuple(values)
+   525	class _PrecisionContext:
+   526	    """Raise the thread Decimal precision for a ``with`` block, then restore.
+   528	    Only ``prec`` is touched (traps and flags are the ambient ones,
+   529	    exactly as the previous ``localcontext``-based helper behaved);
+   530	    nested blocks can only widen, never narrow, an outer precision.
+   531	    Mutating the thread context's ``prec`` directly avoids copying the
+   532	    whole context per call (FIX-T011-8).
+   533	    """
+   535	    __slots__ = ("_prec", "_old")
+   537	    def __init__(self, prec: int) -> None:
+   538	        self._prec = prec
+   539	        self._old = 0
+   541	    def __enter__(self) -> None:
+   542	        ctx = getcontext()
+   543	        self._old = ctx.prec
+   544	        if ctx.prec < self._prec:
+   545	            ctx.prec = self._prec
+   546	        return None
+   548	    def __exit__(self, *exc: object) -> bool:
+   549	        getcontext().prec = self._old
+   550	        return False
+   553	def precision_context(prec: int) -> _PrecisionContext:
+   554	    """Run arithmetic at precision at least ``prec`` (never narrows)."""
+   555	    return _PrecisionContext(prec)
+   558	def decimal_context(*values: Decimal) -> _PrecisionContext:
+   559	    """Run arithmetic at ``required_precision(*values)`` (generic bound)."""
+   560	    return _PrecisionContext(required_precision(*values))
+   563	def spread_per_fill_bps(convention: SpreadConvention, input_bps: Decimal) -> Decimal:
+   564	    """Per-fill spread bps ``h`` for one leg (§6.1).
+   566	    ``QUOTE_WIDTH``: the input is the full bid-ask width, so each fill
+   567	    bears half of it. ``PER_FILL_ADVERSE``: the input already is the
+   568	    adverse cost of one fill, charged in full.
+   569	    """
+   570	    if input_bps < 0:
+   571	        raise InvalidInputError("spread_bps", "spread_bps must be >= 0 (§6.1)")
+   572	    if convention is SpreadConvention.QUOTE_WIDTH:
+   573	        return input_bps / 2
+   574	    return input_bps
+   577	def adverse_rate(spread_bps_per_fill: Decimal, slippage_bps: Decimal) -> Decimal:
+   578	    """Per-leg adverse rate ``a = (h + l) / 10000`` (§6.2)."""
+   579	    return (spread_bps_per_fill + slippage_bps) / BPS_DENOMINATOR
+   582	def order_side_for(side: Side, *, entry: bool) -> OrderSide:
+   583	    """Execution direction of a leg: entry ``u = d``, exit ``u = -d`` (§6.2)."""
+   584	    u = side.d if entry else -side.d
+   585	    return OrderSide.BUY if u == 1 else OrderSide.SELL
+   588	def raw_fill_price(mid_price: Decimal, order_side: OrderSide, adverse: Decimal) -> Decimal:
+   589	    """Unrounded simulated fill ``mid * (1 + u * a)`` (§6.2)."""
+   590	    return mid_price * (1 + Decimal(order_side.u) * adverse)
+   593	def spread_cost(quantity: Decimal, multiplier: Decimal, mid_price: Decimal, h_bps: Decimal) -> Decimal:
+   594	    """Per-leg spread cost ``q * M * mid * h / 10000`` (§6.3)."""
+   595	    return quantity * multiplier * mid_price * h_bps / BPS_DENOMINATOR
+   598	def slippage_cost(quantity: Decimal, multiplier: Decimal, mid_price: Decimal, l_bps: Decimal) -> Decimal:
+   599	    """Per-leg slippage cost ``q * M * mid * l / 10000`` (§6.3)."""
+   600	    return quantity * multiplier * mid_price * l_bps / BPS_DENOMINATOR
+   603	@dataclass(frozen=True)
+   604	class LegPrice:
+   605	    """Computed price formation for one leg, before commission (§6.2/§6.3)."""
+   607	    order_side: OrderSide
+   608	    mid_price: Decimal
+   609	    spread_per_fill_bps: Decimal
+   610	    adverse_rate: Decimal
+   611	    raw_fill_price: Decimal
+   612	    fill_price: Decimal
+   613	    spread_cost: Decimal
+   614	    slippage_cost: Decimal
+   615	    rounding_cost: Decimal
+   618	def compute_leg_price(
+   619	    leg: LegInput,
+   620	    convention: SpreadConvention,
+   621	    order_side: OrderSide,
+   622	    quantity: Decimal,
+   623	    multiplier: Decimal,
+   624	    *,
+   625	    tick_size: Decimal = Decimal(0),
+   626	    rounding: RoundingFn | None = None,
+   627	    field: str = "leg",
+   628	    precision: int | None = None,
+   629	) -> LegPrice:
+   630	    """Form one leg's fill price and price-side costs (§6.2/§6.3).
+   632	    ``rounding`` is the T004 tick-rounding hook; it runs only when a hook
+   633	    is supplied and ``tick_size > 0``. A final fill that is not positive
+   634	    raises ``InvalidInputError`` (§6.2); a hook that would make rounding
+   635	    favourable (negative ``rounding_cost``) raises ``ValueError`` (§6.3).
+   636	    ``precision`` lets a caller that already sized the whole §6 graph
+   637	    (ledger/stops) pass its precision down instead of re-deriving the
+   638	    leg bound (FIX-T011-8); it must be at least ``leg_required_precision``
+   639	    for these inputs, which the trade/stop graph bounds guarantee.
+   640	    """
+   641	    prec = (
+   642	        precision
+   643	        if precision is not None
+   644	        else leg_required_precision(leg, convention, quantity, multiplier, tick_size)
+   645	    )
+   648	    ctx = precision_context(prec) if getcontext().prec < prec else nullcontext()
+   649	    with ctx:
+   653	        if leg.spread_bps < 0:
+   654	            raise InvalidInputError("spread_bps", "spread_bps must be >= 0 (§6.1)")
+   655	        h = leg.spread_bps / 2 if convention is SpreadConvention.QUOTE_WIDTH else leg.spread_bps
+   656	        a = (h + leg.slippage_bps) / BPS_DENOMINATOR
+   657	        u = _DECIMAL_ONE if order_side is OrderSide.BUY else _DECIMAL_NEG_ONE
+   658	        raw_fill = leg.mid_price * (1 + u * a)
+   659	        if raw_fill <= 0:
+   660	            raise InvalidInputError(
+   661	                field,
+   662	                "spread+slippage would drive the fill price non-positive (§6.2)",
+   663	            )
+   665	        fill = raw_fill
+   666	        rounding_amount = _DECIMAL_ZERO
+   667	        if rounding is not None and tick_size > 0:
+   668	            fill = rounding(raw_fill, order_side, tick_size)
+   669	            if fill <= 0:
+   670	                raise InvalidInputError(field, "tick rounding would drive the fill price non-positive (§6.2)")
+   671	            rounding_amount = quantity * multiplier * u * (fill - raw_fill)
+   672	            if rounding_amount == 0:
+   676	                rounding_amount = _DECIMAL_ZERO
+   677	            if rounding_amount < 0:
+   678	                raise ValueError(
+   679	                    "rounding hook produced a negative (favourable) rounding cost; "
+   680	                    "tick rounding must be adverse (§6.3)"
+   681	                )
+   683	        qm_mid = quantity * multiplier * leg.mid_price
+   684	        return LegPrice(
+   685	            order_side=order_side,
+   686	            mid_price=leg.mid_price,
+   687	            spread_per_fill_bps=h,
+   688	            adverse_rate=a,
+   689	            raw_fill_price=raw_fill,
+   690	            fill_price=fill,
+   691	            spread_cost=qm_mid * h / BPS_DENOMINATOR,
+   692	            slippage_cost=qm_mid * leg.slippage_bps / BPS_DENOMINATOR,
+   693	            rounding_cost=rounding_amount,
+   694	        )
+   697	__all__ = [
+   698	    "BPS_DENOMINATOR",
+   699	    "LegPrice",
+   700	    "RoundingFn",
+   701	    "adverse_rate",
+   702	    "compute_leg_price",
+   703	    "decimal_context",
+   704	    "fee_required_precision",
+   705	    "leg_required_precision",
+   706	    "order_side_for",
+   707	    "precision_context",
+   708	    "raw_fill_price",
+   709	    "required_precision",
+   710	    "slippage_cost",
+   711	    "span_precision",
+   712	    "spread_cost",
+   713	    "spread_per_fill_bps",
+   714	    "stop_required_precision",
+   715	    "trade_precision_values",
+   716	    "trade_required_precision",
+   717	]
+
+ succeeded in 9368ms:
+ 17:04:34 up  2:25,  0 user,  load average: 5.61, 4.17, 3.74
+cpu 1.5159260420000003
+cpu 1.22957633
+cpu 1.3515711760000002
+{
+  "seed": 20261129,
+  "trades": 10000,
+  "runs": 3,
+  "threshold_seconds": 3.0,
+  "parse_seconds": 2.6839,
+  "calculate_seconds": [
+    2.1903,
+    1.6168,
+    2.3965
+  ],
+  "median_seconds": 2.1903,
+  "totals_checksum_sha256": "61a05eb31e29861fded867cfb0600ebc4ab4349f3837747201bed8d48d611699",
+  "checksums_identical": true,
+  "conservation_rows_checked": 10000,
+  "environment": {
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "cpu_model": "AMD EPYC 9D25 126-Core Processor",
+    "cpu_count": 4,
+    "ram_total": "8189844 kB",
+    "python": "3.12.3",
+    "python_executable": "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/bin/python"
+  },
+  "verdict": "PASS"
+}
+ 17:04:43 up  2:25,  0 user,  load average: 5.76, 4.25, 3.77
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; sed -n '75,388p' src/frictionledger/core/prices.py | grep -vE '"'^'"\\s*(#|"'$)'"'; grep -nE 'backup|replace|unlink|atomic_write_many' src/frictionledger/io/json_io.py; sed -n '99,118p;153,169p;249,274p;410,455p' tests/unit/test_fix_t011_6789.py" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 0ms:
+_Bound = tuple[int, int, int, bool]
+_ONE_BOUND: _Bound = (0, 0, 1, False)
+_ZERO_BOUND: _Bound = (0, 0, 1, True)
+@lru_cache(maxsize=8192)
+def _bound_of(value: Decimal) -> _Bound:
+    """Bound of a finite Decimal, from its value alone."""
+    _sign, digits, exponent = value.as_tuple()
+    if digits == (0,):
+        return _ZERO_BOUND
+    dig = len(digits)
+    while digits[dig - 1] == 0:
+        dig -= 1
+    exp = exponent + (len(digits) - dig)
+    return (exp + dig - 1, exp, dig, False)
+def _b_add(a: _Bound, b: _Bound) -> _Bound:
+    if a[3]:
+        return b
+    if b[3]:
+        return a
+    exp = a[1] if a[1] < b[1] else b[1]
+    top = (a[0] if a[0] > b[0] else b[0]) + 1
+    return (top, exp, top - exp + 1, False)
+def _b_mul(a: _Bound, b: _Bound) -> _Bound:
+    if a[3] or b[3]:
+        return _ZERO_BOUND
+    exp = a[1] + b[1]
+    dig = a[2] + b[2]
+    return (exp + dig - 1, exp, dig, False)
+def _b_div10000(a: _Bound) -> _Bound:
+    if a[3]:
+        return _ZERO_BOUND
+    return (a[0] - 4, a[1] - 4, a[2], False)
+def _b_half(a: _Bound) -> _Bound:
+    if a[3]:
+        return _ZERO_BOUND
+    return (a[0], a[1] - 1, a[2] + 1, False)
+def _b_max(a: _Bound, b: _Bound) -> _Bound:
+    if a[3]:
+        return b
+    if b[3]:
+        return a
+    top = a[0] if a[0] > b[0] else b[0]
+    exp = a[1] if a[1] < b[1] else b[1]
+    return (top, exp, top - exp + 1, False)
+def _b_quantize(a: _Bound, decimals: int) -> _Bound:
+    if a[3]:
+        return _ZERO_BOUND
+    exp = -decimals
+    top = (a[0] if a[0] > exp else exp) + 1
+    return (top, exp, top - exp + 1, False)
+def _b_tick_fill(raw: _Bound, tick: _Bound) -> _Bound:
+    top = (raw[0] if raw[0] > tick[0] else tick[0]) + 1
+    return (top, tick[1], top - tick[1] + 1, False)
+def _max_dig(bounds: list[_Bound]) -> int:
+    return max(bound[2] for bound in bounds)
+def _leg_graph(
+    mid: _Bound,
+    spread: _Bound,
+    slippage: _Bound,
+    convention: SpreadConvention,
+    quantity: _Bound,
+    multiplier: _Bound,
+    tick: _Bound,
+    *,
+    tick_active: bool,
+) -> tuple[int, _Bound, _Bound, _Bound, _Bound]:
+    """Bound propagation over one §6.2/§6.3 leg.
+    Returns ``(max_dig, fill, spread_cost, slippage_cost, rounding_cost)``
+    bounds. Mirrors ``compute_leg_price`` operation for operation.
+    """
+    h = _b_half(spread) if convention is SpreadConvention.QUOTE_WIDTH else spread
+    adverse = _b_div10000(_b_add(h, slippage))
+    raw_fill = _b_mul(mid, _b_add(_ONE_BOUND, adverse))
+    fill = _b_tick_fill(raw_fill, tick) if tick_active else raw_fill
+    qm = _b_mul(quantity, multiplier)
+    rounding_cost = _b_mul(qm, _b_add(fill, raw_fill)) if tick_active else _ZERO_BOUND
+    qm_mid = _b_mul(qm, mid)
+    spread_cost = _b_div10000(_b_mul(qm_mid, h))
+    slippage_cost = _b_div10000(_b_mul(qm_mid, slippage))
+    nodes = [h, adverse, raw_fill, fill, qm, rounding_cost, qm_mid, spread_cost, slippage_cost]
+    return _max_dig(nodes), fill, spread_cost, slippage_cost, rounding_cost
+@lru_cache(maxsize=4096)
+def _schedule_bounds(
+    schedule: CommissionSchedule,
+) -> tuple[_Bound, _Bound, _Bound, _Bound]:
+    """Bounds of a schedule's four fields (cached: schedules repeat)."""
+    return (
+        _bound_of(schedule.fixed_per_order),
+        _bound_of(schedule.per_unit),
+        _bound_of(schedule.notional_rate),
+        _bound_of(schedule.minimum),
+    )
+def _fee_graph(
+    schedule: CommissionSchedule,
+    quantity: _Bound,
+    multiplier: _Bound,
+    fill: _Bound,
+    currency_decimals: int,
+) -> tuple[int, _Bound]:
+    """Bound propagation over one §6.4 fee. Returns (max_dig, fee bound).
+    The _b_* operations are inlined (FIX-T011-8): this runs twice per
+    trade on the calculate path via ``fee_required_precision``.
+    """
+    fixed, per_unit, notional, minimum = _schedule_bounds(schedule)
+    if per_unit[3] or quantity[3]:
+        per_unit_term = _ZERO_BOUND
+    else:
+        _e = per_unit[1] + quantity[1]
+        _d = per_unit[2] + quantity[2]
+        per_unit_term = (_e + _d - 1, _e, _d, False)
+    if notional[3] or quantity[3] or multiplier[3] or fill[3]:
+        notional_term = _ZERO_BOUND
+    else:
+        _e = notional[1] + quantity[1] + multiplier[1] + fill[1]
+        _d = notional[2] + quantity[2] + multiplier[2] + fill[2]
+        notional_term = (_e + _d - 1, _e, _d, False)
+    raw = _b_add(_b_add(fixed, per_unit_term), notional_term)
+    fee = _b_quantize(_b_max(minimum, raw), currency_decimals)
+    dig = per_unit_term[2]
+    if notional_term[2] > dig:
+        dig = notional_term[2]
+    if raw[2] > dig:
+        dig = raw[2]
+    if fee[2] > dig:
+        dig = fee[2]
+    return dig, fee
+def _stop_graph(trade: TradeInput, rule: StopRule) -> int:
+    """Max intermediate dig over the §6.6 stop computation graph."""
+    quantity = _bound_of(trade.quantity)
+    multiplier = _bound_of(trade.multiplier)
+    tick = _bound_of(trade.tick_size)
+    tick_active = trade.tick_size > 0
+    entry_mid = _bound_of(trade.entry.mid_price)
+    entry_dig, entry_fill, e_spread, e_slip, e_round = _leg_graph(
+        entry_mid,
+        _bound_of(trade.entry.spread_bps),
+        _bound_of(trade.entry.slippage_bps),
+        trade.spread_convention,
+        quantity,
+        multiplier,
+        tick,
+        tick_active=tick_active,
+    )
+    entry_fee_dig, entry_fee = _fee_graph(
+        trade.commission_entry, quantity, multiplier, entry_fill, trade.currency_decimals
+    )
+    anchor = entry_mid if rule.anchor is StopAnchor.ENTRY_MID else entry_fill
+    trigger = _b_mul(anchor, _b_add(_ONE_BOUND, _bound_of(rule.loss_pct)))
+    exit_dig, exit_fill, x_spread, x_slip, x_round = _leg_graph(
+        trigger,
+        _bound_of(trade.exit.spread_bps),
+        _bound_of(trade.exit.slippage_bps),
+        trade.spread_convention,
+        quantity,
+        multiplier,
+        tick,
+        tick_active=tick_active,
+    )
+    exit_fee_dig, exit_fee = _fee_graph(
+        trade.commission_exit, quantity, multiplier, exit_fill, trade.currency_decimals
+    )
+    gross_at_stop = _b_mul(_b_mul(quantity, multiplier), _b_add(trigger, entry_mid))
+    entry_total = _b_add(_b_add(_b_add(e_spread, e_slip), e_round), entry_fee)
+    exit_total = _b_add(_b_add(_b_add(x_spread, x_slip), x_round), exit_fee)
+    net_at_stop = _b_add(_b_add(gross_at_stop, entry_total), exit_total)
+    return max(
+        entry_dig,
+        entry_fee_dig,
+        trigger[2],
+        exit_dig,
+        exit_fee_dig,
+        gross_at_stop[2],
+        entry_total[2],
+        exit_total[2],
+        net_at_stop[2],
+    )
+@lru_cache(maxsize=8192)
+def _stop_precision_cached(trade: TradeInput, rule: StopRule) -> int:
+    return max(_MIN_PRECISION, _stop_graph(trade, rule) + _PRECISION_MARGIN)
+def stop_required_precision(trade: TradeInput, rule: StopRule) -> int:
+    """Precision exact for ``calculate_stop(trade, rule)`` (§6.6 graph)."""
+    return _stop_precision_cached(trade, rule)
+@lru_cache(maxsize=8192)
+def _trade_precision_cached(trade: TradeInput) -> int:
+    quantity = _bound_of(trade.quantity)
+    multiplier = _bound_of(trade.multiplier)
+    tick = _bound_of(trade.tick_size)
+    tick_active = trade.tick_size > 0
+    entry_mid = _bound_of(trade.entry.mid_price)
+    exit_mid = _bound_of(trade.exit.mid_price)
+    entry_dig, entry_fill, e_spread, e_slip, e_round = _leg_graph(
+        entry_mid,
+        _bound_of(trade.entry.spread_bps),
+        _bound_of(trade.entry.slippage_bps),
+        trade.spread_convention,
+        quantity,
+        multiplier,
+        tick,
+        tick_active=tick_active,
+    )
+    exit_dig, exit_fill, x_spread, x_slip, x_round = _leg_graph(
+        exit_mid,
+        _bound_of(trade.exit.spread_bps),
+        _bound_of(trade.exit.slippage_bps),
+        trade.spread_convention,
+        quantity,
+        multiplier,
+        tick,
+        tick_active=tick_active,
+    )
+    entry_fee_dig, entry_fee = _fee_graph(
+        trade.commission_entry, quantity, multiplier, entry_fill, trade.currency_decimals
+    )
+    exit_fee_dig, exit_fee = _fee_graph(
+        trade.commission_exit, quantity, multiplier, exit_fill, trade.currency_decimals
+    )
+    gross = _b_mul(_b_mul(quantity, multiplier), _b_add(exit_mid, entry_mid))
+    friction = e_spread
+    for component in (x_spread, e_slip, x_slip, e_round, x_round, entry_fee, exit_fee):
+        friction = _b_add(friction, component)
+    net = _b_add(gross, friction)
+    denominator = _b_mul(_b_mul(entry_mid, quantity), multiplier)
+    bps_dig = max(
+        friction[2] + 4 * denominator[2] + 5,
+        friction[0] - denominator[1] + 5 + 13,
+    )
+    dig = max(
+        entry_dig,
+        exit_dig,
+        entry_fee_dig,
+        exit_fee_dig,
+        gross[2],
+        friction[2],
+22:  directory, is flushed/fsynced, then ``os.replace``d onto the target.
+237:            os.unlink(tmp_name)
+245:    """Write text atomically: temp file in the target dir, fsync, replace."""
+249:        os.replace(tmp_name, target)
+252:            os.unlink(tmp_name)
+258:def _reserve_backup_name(target: Path) -> str:
+259:    """Reserve a unique backup path beside ``target`` (name only)."""
+264:    os.unlink(name)
+268:def atomic_write_many(pairs: Iterable[tuple[str | Path, str]]) -> None:
+274:       directory and fsynced; every target passes a replaceability
+278:       backup name in the same directory.
+281:       (its backup restored, or the new file removed when the target
+283:       has its backup restored, so the export pair is never left at
+284:       mixed generations. On success the backups are removed.
+290:    backups: dict[Path, str] = {}
+306:                backup = _reserve_backup_name(target)
+307:                os.replace(target, backup)
+308:                backups[target] = backup
+310:            os.replace(tmp_name, target)
+313:        # Roll back: restore every backup (installed targets get
+318:            if target not in backups:
+320:                    os.unlink(target)
+323:        for target, backup in backups.items():
+325:                os.replace(backup, target)
+330:                os.unlink(tmp_name)
+334:    for backup in backups.values():
+336:            os.unlink(backup)
+512:    "atomic_write_many",
+def test_fix6_f01_reproduction_input_exact():
+    trade = fla(
+        quantity="1e40",
+        multiplier="1e40",
+        entry={"mid_price": "1e40", "spread_bps": "0", "slippage_bps": "0"},
+        exit={"mid_price": "2e40", "spread_bps": "0", "slippage_bps": "0"},
+        commission_entry=_comm("0.01"),
+        commission_exit=_comm("0"),
+    )
+    parsed = parse_trade(trade)
+    # Exact net needs 123 significant digits; the graph precision must
+    # cover the intermediate product top (120) minus the fee exponent.
+    assert trade_required_precision(parsed) >= 123
+    ledger = calculate_trade(parsed)
+    assert ledger.gross_pnl == D("1e120")
+    assert ledger.total_friction == D("0.01")
+    assert Fraction(ledger.net_pnl) == Fraction(10) ** 120 - Fraction(1, 100)
+    _assert_exact_ledger(ledger)
+
+
+def test_fix6_r01_reproduction_input_reconciles():
+    trade = fla(
+        quantity="1e40",
+        multiplier="1e40",
+        entry={"mid_price": "1e40", "spread_bps": "20", "slippage_bps": "5"},
+        exit={"mid_price": "1e40", "spread_bps": "20", "slippage_bps": "5"},
+        commission_entry=_comm("0.01"),
+        commission_exit=_comm("0"),
+    )
+    ledger = calculate_trade(parse_trade(trade))
+    assert ledger.entry_ledger.commission == D("0.01")
+    assert Fraction(ledger.total_friction) == 3 * Fraction(10) ** 117 + Fraction(1, 100)
+    _assert_exact_ledger(ledger)
+    report = calculate_batch([parse_trade(trade)])
+    assert "component sum == total_friction verified exactly" in report.validation_summary
+
+
+def test_fix7_ui_stop_matches_direct_core():
+    percent = "1.00000000000000000000000000001"
+    base = dict(
+        quantity="10",
+        multiplier="1",
+        entry={"mid_price": "100", "spread_bps": "0", "slippage_bps": "0"},
+        exit={"mid_price": "100", "spread_bps": "0", "slippage_bps": "0"},
+        commission_entry=_comm(),
+        commission_exit=_comm(),
+        tick_size="1",
+    )
+    direct = calculate_trade(
+        parse_trade(fla(**base, stop={"loss_pct": "0.0100000000000000000000000000001", "anchor": "ENTRY_MID"}))
+    ).stop_ledger
+    via_ui = calculate_trade(
+        parse_trade(fla(**base, stop={"loss_pct": ui.percent_to_fraction_str(percent), "anchor": "ENTRY_MID"}))
+    ).stop_ledger
+    assert via_ui.stop_trigger_mid == direct.stop_trigger_mid
+    assert via_ui.exit_fill_price == direct.exit_fill_price
+    assert via_ui.net_pnl_at_stop == direct.net_pnl_at_stop
+    assert direct.exit_fill_price == D("98")
+
+
+# --- FIX-8: validation cache soundness + fill-check equivalence ------------
+
+
+def _schema_patterns(name: str) -> set[str]:
+    patterns: set[str] = set()
+
+    def walk(node):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == "pattern":
+                    patterns.add(value)
+                else:
+                    walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+
+    walk(json.loads((EXAMPLES / "schema" / name).read_text(encoding="utf-8")))
+    return patterns
+
+
+_LEXICAL_SAMPLES = [
+    "10", " 10 ", " 10", "10 ", "10\n", "1e0001", "1e001", "1e01", "1e00",
+    "1e0", "1e10", "1e100", "1E+10", "1e-10", "+10", "007", "10.0", "0.10",
+    "-0", "10.", ".5", "", "1e", "1e+", "--1", "1.2.3", "abc",
+]
+
+
+def test_fix9_all_schema_patterns_identical():
+    patterns = (
+        _schema_patterns("trade.schema.json")
+        | _schema_patterns("batch.schema.json")
+        | _schema_patterns("report.schema.json")
+    )
+    assert len(patterns) == 1, patterns
+
+
+@pytest.mark.parametrize("sample", _LEXICAL_SAMPLES)
+def test_fix9_parser_and_schema_agree(sample):
+    pattern = _schema_patterns("trade.schema.json").pop()
+    schema_accepts = re.search(pattern, sample) is not None
+    try:
+        parse_decimal(sample, "quantity")
+        parser_accepts = True
+    except InvalidInputError:
+        parser_accepts = False
+    assert parser_accepts == schema_accepts, sample
+
+
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; sed -n '286,340p' src/frictionledger/io/json_io.py; grep -nE 'prec|friction_bps|guard|component' src/frictionledger/core/ledger.py; grep -nE 'percent|fraction|strip' ui/components.py; grep -nE 'cache|pattern|EXPONENT|_pair|fullmatch' src/frictionledger/validation.py; grep -nE 'V0[19]|V1[0-4]|§6|1e-12|Decimal|JSON' PROJECT_BOOK.md | tail -30; .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/unit/test_fix_t011_6789.py | tail -14" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 741ms:
+    No content is ever partially written: every file reaches its
+    target through a same-directory rename of a complete temp file.
+    """
+    prepared: list[tuple[str, Path]] = []
+    backups: dict[Path, str] = {}
+    installed: list[Path] = []
+    try:
+        for path, text in pairs:
+            target = Path(path)
+            prepared.append((_write_temp_file(target, text), target))
+        seen: set[Path] = set()
+        for _tmp_name, target in prepared:
+            if target.is_dir():
+                raise IsADirectoryError(f"output target is a directory: {target}")
+            resolved = target.resolve()
+            if resolved in seen:
+                raise OSError(f"duplicate output target: {target}")
+            seen.add(resolved)
+        for _tmp_name, target in prepared:
+            if target.exists() or target.is_symlink():
+                backup = _reserve_backup_name(target)
+                os.replace(target, backup)
+                backups[target] = backup
+        for tmp_name, target in prepared:
+            os.replace(tmp_name, target)
+            installed.append(target)
+    except BaseException:
+        # Roll back: restore every backup (installed targets get
+        # their previous generation back; targets whose install never
+        # ran get their original file back), remove newly installed
+        # files that had no previous generation, and drop temp files.
+        for target in installed:
+            if target not in backups:
+                try:
+                    os.unlink(target)
+                except OSError:
+                    pass
+        for target, backup in backups.items():
+            try:
+                os.replace(backup, target)
+            except OSError:
+                pass
+        for tmp_name, _target in prepared:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+        raise
+    for backup in backups.values():
+        try:
+            os.unlink(backup)
+        except OSError:
+            pass
+
+
+10:- ``friction_bps = total_friction / (entry_mid * q * M) * 10000`` with the
+35:All arithmetic is ``Decimal`` at a graph-sized precision via
+36:``prices.trade_required_precision`` (FIX-T011-1, FIX-T011-6), so the
+37:§6.5 conservation identity and the §6.3 component reconciliation
+39:precision and raises an internal error rather than ever reporting a
+67:    precision_context,
+68:    span_precision,
+69:    trade_required_precision,
+132:    # Graph-sized precision (FIX-T011-6): covers intermediate product
+135:    prec = trade_required_precision(trade)
+136:    with precision_context(prec):
+146:            precision=prec,
+157:            precision=prec,
+181:        components = (
+192:            components[0]
+193:            + components[1]
+194:            + components[2]
+195:            + components[3]
+196:            + components[4]
+197:            + components[5]
+198:            + components[6]
+199:            + components[7]
+202:        friction_bps = (
+207:        # §6.5 guards, re-measured at a higher precision so they are
+209:        # conservation gross - net == friction AND component
+210:        # reconciliation sum(components) == total_friction. With the
+211:        # graph-sized precision both hold exactly; if either ever did
+213:        # reported. (The pre-fix guard checked conservation only, and
+215:        # silently dropped 0.01 component passed undetected.)
+216:        with precision_context(prec + 60):
+222:            component_sum = (
+223:                components[7]
+224:                + components[6]
+225:                + components[5]
+226:                + components[4]
+227:                + components[3]
+228:                + components[2]
+229:                + components[1]
+230:                + components[0]
+232:            if component_sum != total_friction:
+234:                    "internal error: component sum != total_friction "
+254:        friction_bps=friction_bps,
+302:    with precision_context(
+303:        span_precision((per_fill.total_friction, quote_width.total_friction), carry=2)
+335:    # Totals and the batch guards are sums/differences only: size the
+336:    # precision to the span over the rows' P&L fields, plus carry for
+338:    # every friction component: total_friction is the sum of the
+339:    # eight nonnegative components, so its top is at least each
+340:    # component's top and its exponent is the components' minimum
+341:    # exponent, which is exactly the span the component
+346:    with precision_context(span_precision(row_values)):
+355:            component_sum = (
+367:                and component_sum == row.total_friction
+376:            "total_friction or component reconciliation violated (§6.5)"
+386:            "gross_pnl - net_pnl == total_friction and component sum "
+15:money rendering) and the percent/fraction unit conversion for the stop
+96:    "stop_loss_percent",
+108:    percent round-trips exactly.
+114:def percent_to_fraction_str(percent_text: str) -> str:
+115:    """Convert a stop-loss percent input (``"1"`` means 1%) to a fraction string.
+118:    fraction in [0, 0.5] (§6.6) while the panel asks for a percent (§5.1).
+123:    percent = parse_decimal(percent_text, "stop.loss_pct")
+124:    return decimal_str(_shift_exponent(percent, -2))
+127:def fraction_to_percent_str(fraction: Decimal) -> str:
+128:    """Render a core stop fraction as a bare percent number string (display).
+132:    return decimal_str(_shift_exponent(fraction, 2))
+162:        "stop_loss_percent": fraction_to_percent_str(stop.loss_pct) if stop else "1",
+169:    return value.strip() if isinstance(value, str) else str(value)
+176:    malformed stop percent; every other field is passed through as text
+215:            "loss_pct": percent_to_fraction_str(_text(state, "stop_loss_percent")),
+266:    "stop.loss_pct": "Stop loss percent",
+304:    "not simply the stop percent of notional."
+314:    """What the stop percent is measured from, per anchor (§6.6)."""
+667:    "fraction_to_percent_str",
+671:    "percent_to_fraction_str",
+47:# patterns in examples/schema/*.json (FIX-T011-9 / F09): no surrounding
+60:MAX_ADJUSTED_EXPONENT = 100
+61:MIN_DECIMAL_EXPONENT = -150
+85:    if abs(adjusted) > MAX_ADJUSTED_EXPONENT:
+88:            f"decimal adjusted exponent {adjusted} exceeds ±{MAX_ADJUSTED_EXPONENT} (§7.2 numeric bounds)",
+90:    if exponent < MIN_DECIMAL_EXPONENT:
+93:            f"decimal exponent {exponent} is below {MIN_DECIMAL_EXPONENT} (§7.2 numeric bounds)",
+136:        # No stripping (FIX-T011-9): the schema pattern rejects
+319:def _dec_pair(value: Decimal) -> _Pair:
+327:def _pair_add(a: _Pair, b: _Pair) -> _Pair:
+332:def _pair_mul(a: _Pair, b: _Pair) -> _Pair:
+358:    spread = _dec_pair(spread_bps)
+361:    adverse_sum = _pair_add(h, _dec_pair(slippage_bps))
+363:    factor = _pair_add((1, 0), (u * adverse[0], adverse[1]))
+364:    raw_fill = _pair_mul(mid, factor)
+372:        tick = _dec_pair(tick_size)
+392:# Successful-validation cache (FIX-T011-8), keyed by object identity
+397:# cache would be unsound; identity is exact — the same frozen object
+400:# object that misses the cache and is revalidated in full. The
+403:# referent guards it regardless). Only successes are cached, so error
+422:    successful-validation cache above keys on object identity, so
+466:            mid=_dec_pair(leg.mid_price),
+487:            anchor_price = _dec_pair(trade.entry.mid_price)
+490:        loss = _dec_pair(trade.stop.loss_pct)
+491:        trigger_mid = _pair_mul(
+492:            anchor_price, _pair_add((1, 0), (-trade.side.d * loss[0], loss[1]))
+36:4. 金额/价格核心使用 Python `Decimal`；输入输出以十进制字符串保存，禁止核心计算使用二进制 `float`。
+37:5. 68 小时内完成 CLI、离线 Web UI、JSON/CSV 导出、独立 Oracle、合成数据回归与发布审查。
+103:- FR09：支持单笔计算、最多 10,000 笔批量 JSON 输入。
+104:- FR10：支持 JSON 报告与 CSV 账本导出。
+130:1. 打开本地 FrictionLedger，选择 `FL-A` 等合成预设，或导入 `frictionledger.trade/v1` JSON。
+137:8. 导出 JSON/CSV，供用户自己的回测引擎或审查流程使用。
+307:### 7.2 JSON schema 与 API
+312:- 所有 Decimal 输入/输出使用十进制字符串；不接受 JSON 浮点数作为权威数值。
+402:| 独立 Oracle | Python 标准库 `fractions.Fraction` | 与 Decimal 主实现采用不同数值表示 |
+442:`JSON / UI input → validation → immutable TradeInput → price/fee core → ledger reconciliation → stop analysis → sensitivity → JSON/CSV + UI`
+444:纯计算内核不得导入 Streamlit、Plotly 或网络库。UI 只调用公开核心 API，不复制公式。批量任务不使用数据库，最大 10,000 笔、JSON 文件最大 2 MiB。
+460:| V01 | Golden 样本 | 至少 8 个固定样本全部与独立 Oracle 一致 | Decimal vs Fraction |
+468:| V09 | Batch | 10,000 笔合成交易核心计算 ≤3 秒（记录 VM 环境） | benchmark |
+469:| V10 | Offline | 本地 UI 完整流程无外部网络请求 | 自动化网络探针 |
+470:| V11 | UI | 至少 5 张真实浏览器截图，覆盖输入、账本、止损、语义切换、敏感性图 | Playwright/可用浏览器 |
+471:| V12 | 可复现 | 相同输入重复 100 次报告规范化 SHA-256 相同 | 固定 seed |
+472:| V13 | CLI/Schema | JSON validate、single calculate、batch、CSV export 全部可运行 | 命令日志 |
+473:| V14 | 交付完整性 | 源码清单、SHA256SUMS、Manifest、依赖锁与文档一致 | release verifier |
+506:- UI 截图/演示、JSON/CSV 样例、命令输出。
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/pytest/__main__.py", line 9, in <module>
+    raise SystemExit(_console_main())
+                     ^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 286, in _console_main
+    code = _main(prog=_get_prog_name(sys.argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 253, in _main
+    config = _prepareconfig(new_args, plugins, prog=prog)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 443, in _prepareconfig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+           ^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 195, in _multicall
+    raise exception
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/_pytest/helpconfig.py", line 126, in pytest_cmdline_parse
+    config = yield
+             ^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 1397, in pytest_cmdline_parse
+    self.parse(args)
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 1791, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+           ^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 195, in _multicall
+    raise exception
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/_pytest/warnings.py", line 114, in pytest_load_initial_conftests
+    return (yield)
+            ^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 141, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/_pytest/capture.py", line 170, in pytest_load_initial_conftests
+    capman.start_global_capturing()
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/_pytest/capture.py", line 779, in start_global_capturing
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/_pytest/capture.py", line 720, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/lib/python3.12/site-packages/_pytest/capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/tempfile.py", line 770, in TemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/tempfile.py", line 265, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "/usr/lib/python3.12/tempfile.py", line 454, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/tempfile.py", line 447, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/tempfile.py", line 362, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['/tmp', '/var/tmp', '/usr/tmp', '/home/hatch/workspace/p050-establishment/P050-FrictionLedger']
+
+exec
+/bin/bash -lc 'TMPDIR=/tmp .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/unit/test_fix_t011_6789.py' in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+2026-12-14T17:04:54.296986Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-14T17:04:54.306852Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; .venv/bin/python -B -m pytest -s -q -p no:cacheprovider tests/unit/test_fix_t011_6789.py -k 'not cli and not f13' 2>&1 | tail -12; grep -nE 'percent|fraction|strip' ui/components.py; grep -nE 'cache|pattern|EXPONENT|_pair|fullmatch' src/frictionledger/validation.py; sed -n '298,338p' src/frictionledger/core/ledger.py; grep -nE 'V0[19]|V1[0-4]|1e-12|Decimal' PROJECT_BOOK.md | tail -17; sed -n '184,226p;368,405p;479,519p' tests/unit/test_fix_t011_6789.py" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 897ms:
+....................................................................................................................
+116 passed, 5 deselected in 0.29s
+15:money rendering) and the percent/fraction unit conversion for the stop
+96:    "stop_loss_percent",
+108:    percent round-trips exactly.
+114:def percent_to_fraction_str(percent_text: str) -> str:
+115:    """Convert a stop-loss percent input (``"1"`` means 1%) to a fraction string.
+118:    fraction in [0, 0.5] (§6.6) while the panel asks for a percent (§5.1).
+123:    percent = parse_decimal(percent_text, "stop.loss_pct")
+124:    return decimal_str(_shift_exponent(percent, -2))
+127:def fraction_to_percent_str(fraction: Decimal) -> str:
+128:    """Render a core stop fraction as a bare percent number string (display).
+132:    return decimal_str(_shift_exponent(fraction, 2))
+162:        "stop_loss_percent": fraction_to_percent_str(stop.loss_pct) if stop else "1",
+169:    return value.strip() if isinstance(value, str) else str(value)
+176:    malformed stop percent; every other field is passed through as text
+215:            "loss_pct": percent_to_fraction_str(_text(state, "stop_loss_percent")),
+266:    "stop.loss_pct": "Stop loss percent",
+304:    "not simply the stop percent of notional."
+314:    """What the stop percent is measured from, per anchor (§6.6)."""
+667:    "fraction_to_percent_str",
+671:    "percent_to_fraction_str",
+47:# patterns in examples/schema/*.json (FIX-T011-9 / F09): no surrounding
+60:MAX_ADJUSTED_EXPONENT = 100
+61:MIN_DECIMAL_EXPONENT = -150
+85:    if abs(adjusted) > MAX_ADJUSTED_EXPONENT:
+88:            f"decimal adjusted exponent {adjusted} exceeds ±{MAX_ADJUSTED_EXPONENT} (§7.2 numeric bounds)",
+90:    if exponent < MIN_DECIMAL_EXPONENT:
+93:            f"decimal exponent {exponent} is below {MIN_DECIMAL_EXPONENT} (§7.2 numeric bounds)",
+136:        # No stripping (FIX-T011-9): the schema pattern rejects
+319:def _dec_pair(value: Decimal) -> _Pair:
+327:def _pair_add(a: _Pair, b: _Pair) -> _Pair:
+332:def _pair_mul(a: _Pair, b: _Pair) -> _Pair:
+358:    spread = _dec_pair(spread_bps)
+361:    adverse_sum = _pair_add(h, _dec_pair(slippage_bps))
+363:    factor = _pair_add((1, 0), (u * adverse[0], adverse[1]))
+364:    raw_fill = _pair_mul(mid, factor)
+372:        tick = _dec_pair(tick_size)
+392:# Successful-validation cache (FIX-T011-8), keyed by object identity
+397:# cache would be unsound; identity is exact — the same frozen object
+400:# object that misses the cache and is revalidated in full. The
+403:# referent guards it regardless). Only successes are cached, so error
+422:    successful-validation cache above keys on object identity, so
+466:            mid=_dec_pair(leg.mid_price),
+487:            anchor_price = _dec_pair(trade.entry.mid_price)
+490:        loss = _dec_pair(trade.stop.loss_pct)
+491:        trigger_mid = _pair_mul(
+492:            anchor_price, _pair_add((1, 0), (-trade.side.d * loss[0], loss[1]))
+        dataclasses.replace(trade, spread_convention=SpreadConvention.PER_FILL_ADVERSE),
+        fee_fn=fee_fn,
+        rounding=rounding,
+    )
+    with precision_context(
+        span_precision((per_fill.total_friction, quote_width.total_friction), carry=2)
+    ):
+        friction_delta = per_fill.total_friction - quote_width.total_friction
+    return ConventionComparison(
+        trade_id=trade.trade_id,
+        quote_width=quote_width,
+        per_fill_adverse=per_fill,
+        friction_delta=friction_delta,
+    )
+
+
+def calculate_batch(
+    trades: Iterable[TradeInput],
+    *,
+    fee_fn: FeeFn | None = None,
+    rounding: RoundingFn | None = None,
+) -> BatchReport:
+    """Aggregate per-trade ledgers into a batch report (§7.1/§7.2).
+
+    The 10,000-trade batch limit is enforced here, in the core, so
+    programmatic callers get the same bound as the io layer
+    (FIX-T011-5 / F08). The ``validation_summary`` conservation
+    statement is filled from a measurement over the computed rows and
+    totals, never asserted unconditionally (FIX-T011-1 / F01); a
+    violation raises an internal error instead of producing a report.
+    """
+    trade_list = list(trades)
+    if len(trade_list) > MAX_BATCH_TRADES:
+        raise InvalidInputError(
+            "trades", f"batch exceeds the {MAX_BATCH_TRADES}-trade limit (§7.2)"
+        )
+    rows = tuple(calculate_trade(trade, fee_fn=fee_fn, rounding=rounding) for trade in trade_list)
+    # Totals and the batch guards are sums/differences only: size the
+    # precision to the span over the rows' P&L fields, plus carry for
+    # up to 10,000 terms (FIX-T011-6/8). The P&L span also covers
+    # every friction component: total_friction is the sum of the
+36:4. 金额/价格核心使用 Python `Decimal`；输入输出以十进制字符串保存，禁止核心计算使用二进制 `float`。
+312:- 所有 Decimal 输入/输出使用十进制字符串；不接受 JSON 浮点数作为权威数值。
+402:| 独立 Oracle | Python 标准库 `fractions.Fraction` | 与 Decimal 主实现采用不同数值表示 |
+460:| V01 | Golden 样本 | 至少 8 个固定样本全部与独立 Oracle 一致 | Decimal vs Fraction |
+468:| V09 | Batch | 10,000 笔合成交易核心计算 ≤3 秒（记录 VM 环境） | benchmark |
+469:| V10 | Offline | 本地 UI 完整流程无外部网络请求 | 自动化网络探针 |
+470:| V11 | UI | 至少 5 张真实浏览器截图，覆盖输入、账本、止损、语义切换、敏感性图 | Playwright/可用浏览器 |
+471:| V12 | 可复现 | 相同输入重复 100 次报告规范化 SHA-256 相同 | 固定 seed |
+472:| V13 | CLI/Schema | JSON validate、single calculate、batch、CSV export 全部可运行 | 命令日志 |
+473:| V14 | 交付完整性 | 源码清单、SHA256SUMS、Manifest、依赖锁与文档一致 | release verifier |
+def test_fix6_extreme_shapes_match_fraction_oracle():
+    cases = [
+        # F01 shape.
+        fla(
+            quantity="1e40", multiplier="1e40",
+            entry={"mid_price": "1e40", "spread_bps": "0", "slippage_bps": "0"},
+            exit={"mid_price": "2e40", "spread_bps": "0", "slippage_bps": "0"},
+            commission_entry=_comm("0.01"), commission_exit=_comm("0"),
+        ),
+        # R01 shape.
+        fla(
+            quantity="1e40", multiplier="1e40",
+            entry={"mid_price": "1e40", "spread_bps": "20", "slippage_bps": "5"},
+            exit={"mid_price": "1e40", "spread_bps": "20", "slippage_bps": "5"},
+            commission_entry=_comm("0.01"), commission_exit=_comm("0"),
+        ),
+        # k=50 with tick rounding, SHORT, and a stop: products, tick
+        # multiples and the stop graph all at cross scale.
+        fla(
+            side="SHORT", quantity="1e50", multiplier="1e50",
+            entry={"mid_price": "1e50", "spread_bps": "20", "slippage_bps": "5"},
+            exit={"mid_price": "9e49", "spread_bps": "20", "slippage_bps": "5"},
+            commission_entry=_comm("0.01"), commission_exit=_comm("0.02"),
+            tick_size="1e45",
+            stop={"loss_pct": "0.01", "anchor": "ENTRY_FILL"},
+        ),
+        # Tiny scales: micro prices with a comparatively huge fee.
+        fla(
+            quantity="1e-30", multiplier="1e-30",
+            entry={"mid_price": "1e-30", "spread_bps": "20", "slippage_bps": "5"},
+            exit={"mid_price": "2e-30", "spread_bps": "20", "slippage_bps": "5"},
+            commission_entry=_comm("100"), commission_exit=_comm("0"),
+        ),
+    ]
+    for case in cases:
+        errors, _worst = parity_lib.compare_case(case)
+        assert errors == [], errors
+        _assert_exact_ledger(calculate_trade(parse_trade(case)))
+
+
+# --- FIX-7 / R02: UI percent conversion ------------------------------------
+
+
+def test_fix8_fill_check_matches_fraction_reference():
+    import random
+
+    rng = random.Random(20261214)
+    checked = 0
+    for _ in range(400):
+        def leg() -> LegInput:
+            return LegInput(
+                D(rng.choice(["0.001", "1", "99.99", "100", "123.456", "1e10", "3.333333333333333333333"])),
+                D(rng.choice(["0", "20", "9999", "10000", "20000", "30000", "0.5", "19999.5"])),
+                D(rng.choice(["0", "5", "9990", "1", "0.25"])),
+            )
+
+        stop = None
+        if rng.random() < 0.5:
+            stop = StopRule(
+                D(rng.choice(["0", "0.01", "0.5", "0.499999999999999999999"])),
+                rng.choice([StopAnchor.ENTRY_MID, StopAnchor.ENTRY_FILL]),
+            )
+        trade = _programmatic_trade(
+            side=rng.choice([Side.LONG, Side.SHORT]),
+            spread_convention=rng.choice(
+                [SpreadConvention.QUOTE_WIDTH, SpreadConvention.PER_FILL_ADVERSE]
+            ),
+            entry=leg(),
+            exit=leg(),
+            tick_size=D(rng.choice(["0", "0.01", "1", "100", "101", "0.333333333333333333"])),
+            stop=stop,
+        )
+        try:
+            validate_trade(trade)
+            accepted = True
+        except InvalidInputError:
+            accepted = False
+        assert accepted == _fraction_reference_accepts(trade), trade
+        checked += 1
+    assert checked == 400
+
+def test_f13_rename_failure_rolls_back(tmp_path, monkeypatch):
+    first = tmp_path / "ledger.csv"
+    second = tmp_path / "report.json"
+    first.write_text("old-csv", encoding="utf-8")
+    second.write_text("old-json", encoding="utf-8")
+    real_replace = json_io.os.replace
+
+    def failing_replace(src, dst):
+        # Fail only the install rename of the second output (its temp
+        # file onto the target); backup and rollback renames proceed.
+        if Path(dst) == second and str(src).endswith(".tmp"):
+            raise OSError("simulated rename failure")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(json_io.os, "replace", failing_replace)
+    with pytest.raises(OSError):
+        json_io.atomic_write_many([(first, "new-csv"), (second, "new-json")])
+    assert first.read_text(encoding="utf-8") == "old-csv"
+    assert second.read_text(encoding="utf-8") == "old-json"
+    leftovers = [p.name for p in tmp_path.iterdir() if p.name not in {"ledger.csv", "report.json"}]
+    assert leftovers == []
+
+
+def test_f13_rename_failure_removes_new_files(tmp_path, monkeypatch):
+    first = tmp_path / "ledger.csv"
+    second = tmp_path / "report.json"
+    real_replace = json_io.os.replace
+
+    def failing_replace(src, dst):
+        if Path(dst) == second and str(src).endswith(".tmp"):
+            raise OSError("simulated rename failure")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(json_io.os, "replace", failing_replace)
+    with pytest.raises(OSError):
+        json_io.atomic_write_many([(first, "new-csv"), (second, "new-json")])
+    assert not first.exists()
+    assert not second.exists()
+    assert list(tmp_path.iterdir()) == []
+
+
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; sed -n '345,414p' src/frictionledger/core/ledger.py; sed -n '49,86p' src/frictionledger/validation.py; grep -nE 'decimal_str|format\\(|parse_output' src/frictionledger/io/json_io.py; grep -nE 'prec|calculate|replace|\\*' src/frictionledger/core/sensitivity.py; grep -nE 'V0[19]|V1[0-4]|1e-12|Decimal' PROJECT_BOOK.md|tail -18; sed -n '30,64p;119,136p' tests/unit/test_fix_t011_6789.py; grep -nE 'prec|component' src/frictionledger/core/stops.py; grep -nE 'def |read_' src/frictionledger/cli.py | tail -20" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 0ms:
+        row_values.extend((row.gross_pnl, row.total_friction, row.net_pnl))
+    with precision_context(span_precision(row_values)):
+        totals = BatchTotals(
+            gross_pnl=sum((row.gross_pnl for row in rows), Decimal(0)),
+            total_friction=sum((row.total_friction for row in rows), Decimal(0)),
+            net_pnl=sum((row.net_pnl for row in rows), Decimal(0)),
+        )
+
+        def _row_reconciles(row: TradeLedger) -> bool:
+            entry, exit_leg = row.entry_ledger, row.exit_ledger
+            component_sum = (
+                entry.spread_cost
+                + exit_leg.spread_cost
+                + entry.slippage_cost
+                + exit_leg.slippage_cost
+                + entry.rounding_cost
+                + exit_leg.rounding_cost
+                + entry.commission
+                + exit_leg.commission
+            )
+            return (
+                row.gross_pnl - row.net_pnl == row.total_friction
+                and component_sum == row.total_friction
+            )
+
+        conserved = all(_row_reconciles(row) for row in rows) and (
+            totals.gross_pnl - totals.net_pnl == totals.total_friction
+        )
+    if not conserved:
+        raise RuntimeError(
+            "internal error: conservation gross_pnl - net_pnl == "
+            "total_friction or component reconciliation violated (§6.5)"
+        )
+    return BatchReport(
+        schema=SCHEMA_REPORT,
+        trade_count=len(rows),
+        totals=totals,
+        rows=rows,
+        validation_summary=(
+            f"calculation_version={CALCULATION_VERSION}; "
+            f"{len(rows)} trade(s) calculated; per-trade conservation "
+            "gross_pnl - net_pnl == total_friction and component sum "
+            "== total_friction verified exactly (§6.5)"
+        ),
+    )
+
+
+__all__ = [
+    "FeeFn",
+    "calculate_batch",
+    "calculate_trade",
+    "compare_spread_conventions",
+]
+# leading zero (so "1e0001" and "1e01" are rejected by both). \A/\Z
+# anchor the whole string, including against a trailing newline.
+_DECIMAL_RE = re.compile(r"\A-?[0-9]+(\.[0-9]+)?([eE][+-]?(?:0|[1-9][0-9]{0,2}))?\Z")
+
+# Numeric bounds (FIX-T011-2 / F12). With at most 50 significant digits
+# and |adjusted exponent| <= 100, every §6 intermediate and every
+# serialized output stays within a few thousand characters, and the
+# tick integer ratio stays within a few hundred digits. The exponent
+# floor additionally bounds the fractional expansion of values written
+# with many trailing zeros (e.g. "1.000...0").
+MAX_SIGNIFICANT_DIGITS = 50
+MAX_ADJUSTED_EXPONENT = 100
+MIN_DECIMAL_EXPONENT = -150
+
+
+def check_decimal_bounds(value: Decimal, field: str) -> Decimal:
+    """Enforce the §7.2 numeric bounds on one Decimal value (F12).
+
+    Significant digits are the coefficient digits with trailing zeros
+    removed (zero counts as one digit); the adjusted exponent is
+    ``exponent + len(digits) - 1`` from the value's tuple form, which
+    also bounds zero values such as ``0E-999999999`` whose plain
+    expansion would otherwise be enormous.
+    """
+    if not value.is_finite():
+        raise InvalidInputError(field, "value must be finite")
+    _sign, digits, exponent = value.as_tuple()
+    significant = len(digits)
+    while significant > 1 and digits[significant - 1] == 0:
+        significant -= 1
+    if significant > MAX_SIGNIFICANT_DIGITS:
+        raise InvalidInputError(
+            field,
+            f"decimal value exceeds {MAX_SIGNIFICANT_DIGITS} significant digits (§7.2 numeric bounds)",
+        )
+    adjusted = exponent + len(digits) - 1
+    if abs(adjusted) > MAX_ADJUSTED_EXPONENT:
+        raise InvalidInputError(
+57:    parse_output_decimal,
+66:def decimal_str(value: Decimal) -> str:
+69:    Plain ``format(value, "f")`` (never scientific notation), trailing
+79:        raise TypeError(f"decimal_str expects Decimal, got {type(value).__name__}")
+89:    text = format(value, "f")
+161:        "mid_price": decimal_str(leg.mid_price),
+162:        "spread_per_fill_bps": decimal_str(leg.spread_per_fill_bps),
+163:        "spread_cost": decimal_str(leg.spread_cost),
+164:        "slippage_cost": decimal_str(leg.slippage_cost),
+165:        "rounding_cost": decimal_str(leg.rounding_cost),
+166:        "fill_price": decimal_str(leg.fill_price),
+167:        "commission": decimal_str(leg.commission),
+175:        "anchor_price": decimal_str(stop.anchor_price),
+176:        "stop_trigger_mid": decimal_str(stop.stop_trigger_mid),
+177:        "exit_fill_price": decimal_str(stop.exit_fill_price),
+178:        "exit_spread_cost": decimal_str(stop.exit_spread_cost),
+179:        "exit_slippage_cost": decimal_str(stop.exit_slippage_cost),
+180:        "exit_rounding_cost": decimal_str(stop.exit_rounding_cost),
+181:        "exit_commission": decimal_str(stop.exit_commission),
+182:        "net_pnl_at_stop": decimal_str(stop.net_pnl_at_stop),
+192:        "gross_pnl": decimal_str(row.gross_pnl),
+193:        "total_friction": decimal_str(row.total_friction),
+194:        "net_pnl": decimal_str(row.net_pnl),
+195:        "friction_bps": decimal_str(row.friction_bps),
+210:            "gross_pnl": decimal_str(report.totals.gross_pnl),
+211:            "total_friction": decimal_str(report.totals.total_friction),
+212:            "net_pnl": decimal_str(report.totals.net_pnl),
+395:        mid_price=parse_output_decimal(obj["mid_price"], f"{field}.mid_price"),
+396:        spread_per_fill_bps=parse_output_decimal(obj["spread_per_fill_bps"], f"{field}.spread_per_fill_bps"),
+397:        spread_cost=parse_output_decimal(obj["spread_cost"], f"{field}.spread_cost"),
+398:        slippage_cost=parse_output_decimal(obj["slippage_cost"], f"{field}.slippage_cost"),
+399:        rounding_cost=parse_output_decimal(obj["rounding_cost"], f"{field}.rounding_cost"),
+400:        fill_price=parse_output_decimal(obj["fill_price"], f"{field}.fill_price"),
+401:        commission=parse_output_decimal(obj["commission"], f"{field}.commission"),
+410:        anchor_price=parse_output_decimal(obj["anchor_price"], f"{field}.anchor_price"),
+411:        stop_trigger_mid=parse_output_decimal(obj["stop_trigger_mid"], f"{field}.stop_trigger_mid"),
+412:        exit_fill_price=parse_output_decimal(obj["exit_fill_price"], f"{field}.exit_fill_price"),
+413:        exit_spread_cost=parse_output_decimal(obj["exit_spread_cost"], f"{field}.exit_spread_cost"),
+414:        exit_slippage_cost=parse_output_decimal(obj["exit_slippage_cost"], f"{field}.exit_slippage_cost"),
+415:        exit_rounding_cost=parse_output_decimal(obj["exit_rounding_cost"], f"{field}.exit_rounding_cost"),
+416:        exit_commission=parse_output_decimal(obj["exit_commission"], f"{field}.exit_commission"),
+417:        net_pnl_at_stop=parse_output_decimal(obj["net_pnl_at_stop"], f"{field}.net_pnl_at_stop"),
+438:        gross_pnl=parse_output_decimal(obj["gross_pnl"], f"{field}.gross_pnl"),
+439:        total_friction=parse_output_decimal(obj["total_friction"], f"{field}.total_friction"),
+440:        net_pnl=parse_output_decimal(obj["net_pnl"], f"{field}.net_pnl"),
+441:        friction_bps=parse_output_decimal(obj["friction_bps"], f"{field}.friction_bps"),
+459:    ``parse_output_decimal``). Exists so exported reports round-trip exactly.
+473:        gross_pnl=parse_output_decimal(totals_obj["gross_pnl"], "totals.gross_pnl"),
+474:        total_friction=parse_output_decimal(totals_obj["total_friction"], "totals.total_friction"),
+475:        net_pnl=parse_output_decimal(totals_obj["net_pnl"], "totals.net_pnl"),
+515:    "decimal_str",
+14:  ``slippage_bps`` replaced by the grid values (mid prices, quantity,
+16:  unchanged) and calls ``ledger.calculate_trade``. Changing a core
+51:from .ledger import calculate_trade
+52:from .prices import precision_context, span_precision
+169:            tuple(cell.net_pnl for cell in self.cells[row * width : (row + 1) * width])
+184:    Each cell is produced by ``calculate_trade`` — no formula is
+186:    API on the correspondingly replaced trade.
+192:    from ``calculate_trade``).
+196:    if len(spreads) * len(slippages) > MAX_SENSITIVITY_CELLS:
+199:            f"grid has {len(spreads) * len(slippages)} cells; the limit "
+206:            scenario = dataclasses.replace(
+219:            ledger = calculate_trade(scenario)
+281:    with precision_context(
+282:        span_precision(
+36:4. 金额/价格核心使用 Python `Decimal`；输入输出以十进制字符串保存，禁止核心计算使用二进制 `float`。
+312:- 所有 Decimal 输入/输出使用十进制字符串；不接受 JSON 浮点数作为权威数值。
+402:| 独立 Oracle | Python 标准库 `fractions.Fraction` | 与 Decimal 主实现采用不同数值表示 |
+460:| V01 | Golden 样本 | 至少 8 个固定样本全部与独立 Oracle 一致 | Decimal vs Fraction |
+468:| V09 | Batch | 10,000 笔合成交易核心计算 ≤3 秒（记录 VM 环境） | benchmark |
+469:| V10 | Offline | 本地 UI 完整流程无外部网络请求 | 自动化网络探针 |
+470:| V11 | UI | 至少 5 张真实浏览器截图，覆盖输入、账本、止损、语义切换、敏感性图 | Playwright/可用浏览器 |
+471:| V12 | 可复现 | 相同输入重复 100 次报告规范化 SHA-256 相同 | 固定 seed |
+472:| V13 | CLI/Schema | JSON validate、single calculate、batch、CSV export 全部可运行 | 命令日志 |
+473:| V14 | 交付完整性 | 源码清单、SHA256SUMS、Manifest、依赖锁与文档一致 | release verifier |
+from frictionledger.io import json_io
+from frictionledger.models import (
+    CommissionSchedule,
+    LegInput,
+    Side,
+    SpreadConvention,
+    StopAnchor,
+    StopRule,
+    TradeInput,
+)
+from frictionledger.validation import (
+    InvalidInputError,
+    parse_decimal,
+    parse_output_decimal,
+    parse_trade,
+    validate_trade,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+EXAMPLES = ROOT / "examples"
+sys.path.insert(0, str(ROOT / "ui"))
+sys.path.insert(0, str(ROOT / "tests" / "oracle"))
+
+import components as ui  # noqa: E402
+import parity_lib  # noqa: E402
+
+D = Decimal
+
+
+def fla(**overrides) -> dict:
+    trade = json.loads((EXAMPLES / "FL-A.json").read_text(encoding="utf-8"))
+    trade.update(overrides)
+    return trade
+
+
+def test_fix6_f01_cli_no_traceback(tmp_path, capsys):
+    trade = fla(
+        quantity="1e40",
+        multiplier="1e40",
+        entry={"mid_price": "1e40", "spread_bps": "0", "slippage_bps": "0"},
+        exit={"mid_price": "2e40", "spread_bps": "0", "slippage_bps": "0"},
+        commission_entry=_comm("0.01"),
+        commission_exit=_comm("0"),
+    )
+    path = tmp_path / "f01.json"
+    path.write_text(json.dumps(trade), encoding="utf-8")
+    assert cli.main(["calculate", str(path)]) == 0
+    captured = capsys.readouterr()
+    assert "gross_pnl=1" + "0" * 120 in captured.out
+    assert "Traceback" not in captured.err
+
+
+def test_fix6_cli_internal_error_structured(monkeypatch, tmp_path, capsys):
+38:All arithmetic is ``Decimal`` under a context precision of at least 28;
+55:    precision_context,
+56:    stop_required_precision,
+94:    prec = stop_required_precision(trade, rule)
+95:    ctx = precision_context(prec) if getcontext().prec < prec else nullcontext()
+106:            precision=prec,
+145:            precision=prec,
+174:        # Re-measure the §6.6 identity at a higher precision (same
+176:        # must equal gross minus every booked component exactly.
+177:        with precision_context(prec + 60):
+37:    read_json_document,
+44:def _cmd_validate(path: str) -> int:
+45:    data = read_json_document(path)
+55:def _cmd_calculate(path: str, out: str | None) -> int:
+59:    print(f"trade_id={row.trade_id} spread_convention={row.spread_convention.value}")
+81:def _cmd_batch(path: str, csv_path: str | None, json_path: str | None) -> int:
+108:def main(argv: list[str] | None = None) -> int:
+
+codex
+The official benchmark passed with a 2.1903-second median. The sandbox blocked temporary files and the approval request failed, so I’ll use an in-memory filesystem for the rename tests and flag that limitation in the report.
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; grep pattern examples/schema/trade.schema.json|head -1; sed -n '66,99p;258,266p' src/frictionledger/io/json_io.py; sed -n '519,555p' src/frictionledger/core/prices.py; sed -n '155,194p' src/frictionledger/core/stops.py; sed -n '55,65p' src/frictionledger/cli.py; sed -n '274,300p' src/frictionledger/core/sensitivity.py; grep -nE '1e-12|10\\"'^-12|5.3'"' IMPLEMENTATION_PLAN.md |head; grep -n 'def ' src/frictionledger/io/json_io.py; git status --short" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 19ms:
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?(0|[1-9][0-9]{0,2}))?(?![\\s\\S])",
+def decimal_str(value: Decimal) -> str:
+    """Render a Decimal as a normalized decimal string (§7.2).
+
+    Plain ``format(value, "f")`` (never scientific notation), trailing
+    fractional zeros stripped, negative zero folded to ``"0"``. Pure string
+    surgery on the exact decimal expansion, so no context precision can
+    round a long coefficient. Deterministic: equal Decimals always render
+    identically regardless of their stored exponent (``4.00`` -> ``"4"``).
+    The expanded length is bounded (F12): a value whose plain form
+    would exceed ``MAX_SERIALIZED_DECIMAL_LENGTH`` characters raises
+    ``ValueError`` before any large string is built.
+    """
+    if not isinstance(value, Decimal):
+        raise TypeError(f"decimal_str expects Decimal, got {type(value).__name__}")
+    if not value.is_finite():
+        raise ValueError(f"cannot serialize non-finite Decimal {value!r}")
+    _sign, digits, exponent = value.as_tuple()
+    expanded = max(len(digits) + max(exponent, 0), -exponent + 2) + 1
+    if expanded > MAX_SERIALIZED_DECIMAL_LENGTH:
+        raise ValueError(
+            f"cannot serialize Decimal with expanded length {expanded} "
+            f"(limit {MAX_SERIALIZED_DECIMAL_LENGTH}, §7.2 numeric bounds)"
+        )
+    text = format(value, "f")
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    if text in ("", "-0"):
+        text = "0"
+    return text
+
+
+def _object_no_duplicates(pairs: list[tuple[str, object]]) -> dict:
+    obj: dict[str, object] = {}
+    for key, value in pairs:
+def _reserve_backup_name(target: Path) -> str:
+    """Reserve a unique backup path beside ``target`` (name only)."""
+    fd, name = tempfile.mkstemp(
+        dir=str(target.parent), prefix=target.name + ".", suffix=".bak"
+    )
+    os.close(fd)
+    os.unlink(name)
+    return name
+
+        )
+    if trade.stop is not None:
+        values.append(trade.stop.loss_pct)
+    return tuple(values)
+
+
+class _PrecisionContext:
+    """Raise the thread Decimal precision for a ``with`` block, then restore.
+
+    Only ``prec`` is touched (traps and flags are the ambient ones,
+    exactly as the previous ``localcontext``-based helper behaved);
+    nested blocks can only widen, never narrow, an outer precision.
+    Mutating the thread context's ``prec`` directly avoids copying the
+    whole context per call (FIX-T011-8).
+    """
+
+    __slots__ = ("_prec", "_old")
+
+    def __init__(self, prec: int) -> None:
+        self._prec = prec
+        self._old = 0
+
+    def __enter__(self) -> None:
+        ctx = getcontext()
+        self._old = ctx.prec
+        if ctx.prec < self._prec:
+            ctx.prec = self._prec
+        return None
+
+    def __exit__(self, *exc: object) -> bool:
+        getcontext().prec = self._old
+        return False
+
+
+def precision_context(prec: int) -> _PrecisionContext:
+    """Run arithmetic at precision at least ``prec`` (never narrows)."""
+    return _PrecisionContext(prec)
+        gross_at_stop = (
+            _SIDE_DECIMAL[trade.side.d]
+            * trade.quantity
+            * trade.multiplier
+            * (stop_trigger_mid - trade.entry.mid_price)
+        )
+        entry_total = (
+            entry_price.spread_cost
+            + entry_price.slippage_cost
+            + entry_price.rounding_cost
+            + entry_fee
+        )
+        exit_total = (
+            exit_price.spread_cost
+            + exit_price.slippage_cost
+            + exit_price.rounding_cost
+            + exit_fee
+        )
+        net_pnl_at_stop = gross_at_stop - entry_total - exit_total
+        # Re-measure the §6.6 identity at a higher precision (same
+        # guard discipline as the ledger, FIX-T011-6): the stop net
+        # must equal gross minus every booked component exactly.
+        with precision_context(prec + 60):
+            recomputed = (
+                gross_at_stop
+                - entry_price.spread_cost
+                - entry_price.slippage_cost
+                - entry_price.rounding_cost
+                - entry_fee
+                - exit_price.spread_cost
+                - exit_price.slippage_cost
+                - exit_price.rounding_cost
+                - exit_fee
+            )
+            if recomputed != net_pnl_at_stop:
+                raise RuntimeError(
+                    "internal error: stop net_pnl_at_stop reconciliation "
+                    "violated (§6.6)"
+                )
+
+def _cmd_calculate(path: str, out: str | None) -> int:
+    trade = load_trade_json(path)
+    report = calculate_batch([trade])
+    row = report.rows[0]
+    print(f"trade_id={row.trade_id} spread_convention={row.spread_convention.value}")
+    print(f"calculation_version={CALCULATION_VERSION} schema={report.schema}")
+    print(
+        f"gross_pnl={decimal_str(row.gross_pnl)} "
+        f"total_friction={decimal_str(row.total_friction)} "
+        f"net_pnl={decimal_str(row.net_pnl)} "
+        f"friction_bps={decimal_str(row.friction_bps)}"
+    Step order: Gross P&L, entry spread, exit spread, entry slippage,
+    exit slippage, tick rounding (both legs combined), entry
+    commission, exit commission, Net P&L. Cost steps are the booked
+    ledger line items negated, so the steps sum exactly to
+    ``-total_friction`` and ``gross + sum(steps) == net`` (§6.5).
+    """
+    entry, exit_leg = ledger.entry_ledger, ledger.exit_ledger
+    with precision_context(
+        span_precision(
+            (
+                ledger.gross_pnl,
+                ledger.total_friction,
+                ledger.net_pnl,
+                entry.spread_cost,
+                entry.slippage_cost,
+                entry.rounding_cost,
+                entry.commission,
+                exit_leg.spread_cost,
+                exit_leg.slippage_cost,
+                exit_leg.rounding_cost,
+                exit_leg.commission,
+            )
+        )
+    ):
+        steps: tuple[tuple[str, Decimal], ...] = (
+            ("Entry spread", -entry.spread_cost),
+            ("Exit spread", -exit_leg.spread_cost),
+199:### 5.3 成本守恒
+208:允许的数值差异：Decimal 主实现对 Decimal Golden 必须精确一致；Fraction Oracle 对转换后的 Decimal 输出允许绝对误差 ≤ `1e-12`，tick rounding 和费用取币种小数位的规则须逐项一致。
+66:def decimal_str(value: Decimal) -> str:
+97:def _object_no_duplicates(pairs: list[tuple[str, object]]) -> dict:
+106:def read_json_document(path: str | Path, *, max_bytes: int | None = MAX_FILE_BYTES) -> object:
+128:def load_trade_json(path: str | Path) -> TradeInput:
+133:def load_batch_json(path: str | Path) -> list[TradeInput]:
+138:def calculate_batch(trades: Iterable[TradeInput]) -> BatchReport:
+157:def leg_ledger_to_dict(leg: LegLedger) -> dict:
+171:def stop_ledger_to_dict(stop: StopLedger) -> dict:
+186:def trade_ledger_to_dict(row: TradeLedger) -> dict:
+204:def report_to_dict(report: BatchReport) -> dict:
+219:def report_to_json_text(report: BatchReport) -> str:
+224:def _write_temp_file(target: Path, text: str) -> str:
+244:def atomic_write_text(path: str | Path, text: str) -> None:
+258:def _reserve_backup_name(target: Path) -> str:
+268:def atomic_write_many(pairs: Iterable[tuple[str | Path, str]]) -> None:
+341:def export_report_json(report: BatchReport, path: str | Path) -> None:
+349:def _require_mapping(value: object, field: str) -> dict:
+355:def _check_keys(obj: dict, allowed: set[str], required: set[str], field: str) -> None:
+364:def _parse_enum(enum_cls, value: object, field: str):
+390:def _parse_leg_ledger(value: object, field: str) -> LegLedger:
+405:def _parse_stop_ledger(value: object, field: str) -> StopLedger:
+421:def _parse_trade_ledger(value: object, field: str) -> TradeLedger:
+454:def parse_report(data: object) -> BatchReport:
+499:def load_report_json(path: str | Path) -> BatchReport:
+ M release/REVIEW_INDEX.md
+ M release/REVIEW_PACK_01.md
+ M release/REVIEW_PACK_02.md
+ M release/REVIEW_PACK_03.md
+ M release/REVIEW_PACK_04.md
+ M release/REVIEW_PACK_05.md
+ M release/REVIEW_PACK_06.md
+ M release/REVIEW_PACK_07.md
+ M release/REVIEW_PACK_08.md
+ M release/REVIEW_PACK_09.md
+ M release/REVIEW_PACK_10.md
+ M release/REVIEW_PACK_11.md
+ M release/REVIEW_PACK_12.md
+ M release/REVIEW_PACK_13.md
+ M release/REVIEW_PACK_14.md
+ M release/REVIEW_PACK_15.md
+ M release/REVIEW_PACK_16.md
+ M release/REVIEW_PACK_17.md
+ M release/REVIEW_PACK_18.md
+?? evidence/review/codex_t011_rereview2_prompt.txt
+?? evidence/review/codex_t011_rereview2_raw.txt
+?? evidence/review/rereview2/
+?? release/REVIEW_PACK_19.md
+?? release/REVIEW_PACK_20.md
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; PYTHONPATH=src .venv/bin/python -B - <<'PY'
+import runpy
+globals().update(runpy.run_path('tests/unit/test_fix_t011_6789.py'))
+from unittest.mock import patch
+import hashlib,subprocess
+files=set()
+for p in sorted(Path('release').glob('REVIEW_PACK*')):
+ lines=p.read_text().splitlines(); n=0
+ for i,l in enumerate(lines):
+  if not l.startswith('## FILE:'):continue
+  f,a,b,h=re.match(r'## FILE: (.*?) LINES (\\d+)-(\\d+) FILE_SHA256 (\\w+)',l).groups()
+  raw=Path(f).read_bytes();assert hashlib.sha256(raw).hexdigest()==h,f
+  s=raw.decode().splitlines()[int(a)-1:int(b)]
+  assert lines[i+3:i+3+len(s)]==s,f
+  files.add(f);n+=len(s)
+ print(p.stem,n)
+print(len(files))
+PY" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 432ms:
+REVIEW_PACK_01 640
+REVIEW_PACK_02 1638
+REVIEW_PACK_03 1640
+REVIEW_PACK_04 540
+REVIEW_PACK_05 704
+REVIEW_PACK_06 963
+REVIEW_PACK_07 959
+REVIEW_PACK_08 397
+REVIEW_PACK_09 849
+REVIEW_PACK_10 717
+REVIEW_PACK_11 725
+REVIEW_PACK_12 1022
+REVIEW_PACK_13 1016
+REVIEW_PACK_14 621
+REVIEW_PACK_15 873
+REVIEW_PACK_16 1084
+REVIEW_PACK_17 903
+REVIEW_PACK_18 677
+REVIEW_PACK_19 839
+REVIEW_PACK_20 1055
+74
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; PYTHONPATH=src .venv/bin/python -B - <<'PY'
+import runpy
+globals().update(runpy.run_path('tests/unit/test_fix_t011_6789.py'))
+from unittest.mock import patch
+import subprocess
+for f in ['PROJECT_BOOK.md','IMPLEMENTATION_PLAN.md','release/REVIEW_INDEX.md','evidence/review/REVIEW_REPORT_REREVIEW.md']:
+ s=Path(f).read_text();print(f,len(s),[l[:28] for l in s.splitlines() if l.startswith('## ')][:18])
+d=subprocess.check_output(['git','diff','c6fddd8..ccff16a']).decode()
+for file in d.split('diff --git ')[1:]:
+ print(file.split()[0],len(file),','.join(re.findall(r'"'^'"\\+def (\\w+)',file,re.M)))
+print(ui.state_from_trade if hasattr(ui,'state_from_trade') else 'none')
+import inspect
+print(inspect.getsource(json_io.read_json_document))
+print(inspect.getsource(cli._cmd_calculate)[:160])
+PY" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 314ms:
+PROJECT_BOOK.md 19284 ['## 0. 一页摘要与正式立项裁决', '## 1. 真实痛点与需求证据', '## 2. 产品定位、价值与差异化', '## 3. 目标与非目标', '## 4. 用户画像与典型流程', '## 5. 完整 UI 与交互设计', '## 6. 核心算法与冻结数学语义', '## 7. 数据结构与接口契约', '## 8. 合成样本与样例输出', '## 9. 技术方案与系统架构', '## 10. 隐私、安全与许可证', '## 11. 验证指标与验收门槛', '## 12. 风险与处理', '## 13. 最终交付物', '## 14. 正式 GO / NO-GO 裁决', '## 15. 参考资料']
+IMPLEMENTATION_PLAN.md 21499 ['## 1. 不可变施工决定与开工门槛', '## 2. 阶段门槛与总任务表', '## 3. 环境发现与版本锁定', '## 4. 工作区布局与文件所有权', '## 5. 冻结接口契约', '## 6. 任务依赖图', '## 7. 阶段退出门槛', '## 8. 原子任务卡', '## 9. 自动化测试与独立验证策略', '## 10. 集成顺序与命令合同', '## 11. 模型工种与协作边界', '## 12. 交接格式与审查包', '## 13. 风险分级与停止条件', '## 14. 第一周动手步骤（40h）', '## 15. 第二周步骤（28h）', '## 16. 最终交付结构与发布清单', '## 17. 参考资料']
+release/REVIEW_INDEX.md 19023 ['## Pack read status', '## Inventory (all files unde', '## Key config / dependency l', '## Coverage summary']
+evidence/review/REVIEW_REPORT_REREVIEW.md 11756 ['## 结论', '## 覆盖率与门禁重跑', '## 探针重跑（F01–F14）', '## 逐条裁定', '## 新增 Findings', '## 已查干净（增量范围，工具证据）', '## FIX 任务清单（交协调员派工；审查者不改码）', '## 复审条件']
+a/evidence/performance/BENCHMARK.md 815 
+a/evidence/performance/benchmark_10k.json 876 
+a/examples/schema/batch.schema.json 12895 
+a/examples/schema/report.schema.json 20101 
+a/examples/schema/trade.schema.json 12017 
+a/src/frictionledger/cli.py 1561 
+a/src/frictionledger/core/fees.py 4917 _raw_fee_amount
+a/src/frictionledger/core/ledger.py 10267 
+a/src/frictionledger/core/prices.py 25916 _bound_of,_b_add,_b_mul,_b_div10000,_b_half,_b_max,_b_quantize,_b_tick_fill,_max_dig,_leg_graph,_schedule_bounds,_fee_graph,_stop_graph,_stop_precision_cached,stop_required_precision,_trade_precision_cached,trade_required_precision,leg_required_precision,fee_required_precision,span_precision,required_precision,precision_context,decimal_context
+a/src/frictionledger/core/rounding.py 3420 _tick_ratio
+a/src/frictionledger/core/sensitivity.py 1771 
+a/src/frictionledger/core/stops.py 3982 
+a/src/frictionledger/io/json_io.py 4098 _reserve_backup_name
+a/src/frictionledger/validation.py 10838 _dec_pair,_pair_add,_pair_mul,_validate_trade_full
+a/tests/unit/test_fix_t011_235.py 853 
+a/tests/unit/test_fix_t011_6789.py 19450 fla,_comm,_components,_assert_exact_ledger,test_fix6_f01_reproduction_input_exact,test_fix6_f01_cli_no_traceback,test_fix6_cli_internal_error_structured,test_fix6_r01_reproduction_input_reconciles,test_fix6_cross_scale_sweep_all_exact,test_fix6_extreme_shapes_match_fraction_oracle,test_fix7_percent_roundtrip_preserves_digits,test_fix7_fraction_to_percent_preserves_digits,test_fix7_ui_stop_matches_direct_core,_programmatic_trade,test_fix8_validation_cache_revalidates_replaced_trade,test_fix8_validation_cache_is_representation_sensitive,_fraction_reference_accepts,test_fix8_fill_check_matches_fraction_reference,_schema_patterns,test_fix9_all_schema_patterns_identical,test_fix9_parser_and_schema_agree,test_fix9_output_parser_and_report_schema_agree,test_fix9_trade_document_level,test_f13_rename_failure_rolls_back,test_f13_rename_failure_removes_new_files,test_f13_successful_export_leaves_no_backups
+a/ui/components.py 1939 _shift_exponent
+<function state_from_trade at 0x73929f875940>
+def read_json_document(path: str | Path, *, max_bytes: int | None = MAX_FILE_BYTES) -> object:
+    """Read and decode a JSON file, enforcing the §9.3 size cap by default."""
+    target = Path(path)
+    try:
+        raw = target.read_bytes()
+    except OSError as exc:
+        raise InvalidInputError("file", f"cannot read {target}: {exc}") from None
+    if max_bytes is not None and len(raw) > max_bytes:
+        raise InvalidInputError(
+            "file",
+            f"{target}: file size {len(raw)} bytes exceeds the 2 MiB limit (§9.3)",
+        )
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise InvalidInputError("file", f"{target}: not valid UTF-8: {exc}") from None
+    try:
+        return json.loads(text, object_pairs_hook=_object_no_duplicates)
+    except json.JSONDecodeError as exc:
+        raise InvalidInputError("file", f"{target}: not valid JSON: {exc}") from None
+
+def _cmd_calculate(path: str, out: str | None) -> int:
+    trade = load_trade_json(path)
+    report = calculate_batch([trade])
+    row = report.rows[0]
+    prin
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; sed -n '410,466p' src/frictionledger/validation.py; sed -n '95,160p' src/frictionledger/core/fees.py; sed -n '70,129p' src/frictionledger/core/rounding.py; sed -n '455,469p;305,321p' PROJECT_BOOK.md; grep -nE 'def |\\.prec' src/frictionledger/core/sensitivity.py; grep -nE 'def |\\.prec' ui/components.py |head -15; sed -n '295,325p' tests/unit/test_fix_t011_6789.py" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 0ms:
+    """Range-check an already-constructed TradeInput (also used by parse_trade).
+
+    Beyond field ranges and the §7.2 numeric bounds, this guarantees
+    the §6.2 contract that input validation ensures a positive final
+    fill price: both legs and, when a stop rule is present, the
+    selected anchor's exit-at-stop leg are price-formed exactly and
+    must stay positive after tick rounding (F05/F07). A trade that
+    passes validation therefore cannot fail calculation on price
+    formation.
+
+    A trade object that has already passed (e.g. via ``parse_trade``)
+    is not re-checked in full on the calculate path (FIX-T011-8): the
+    successful-validation cache above keys on object identity, so
+    the skip is sound for the frozen TradeInput contract.
+    """
+    trade_id = id(trade)
+    ref = _VALIDATED_TRADE_IDS.get(trade_id)
+    if ref is not None and ref() is trade:
+        return
+    _validate_trade_full(trade, field)
+    try:
+        _VALIDATED_TRADE_IDS[trade_id] = weakref.ref(
+            trade, lambda _ref, tid=trade_id: _VALIDATED_TRADE_IDS.pop(tid, None)
+        )
+    except TypeError:
+        pass
+
+
+def _validate_trade_full(trade: TradeInput, field: str = "") -> None:
+    prefix = f"{field}." if field else ""
+    check_decimal_bounds(trade.quantity, f"{prefix}quantity")
+    check_decimal_bounds(trade.multiplier, f"{prefix}multiplier")
+    check_decimal_bounds(trade.tick_size, f"{prefix}tick_size")
+    if trade.quantity <= 0:
+        raise InvalidInputError(f"{prefix}quantity", "quantity q must be > 0 (§6.1)")
+    if trade.multiplier <= 0:
+        raise InvalidInputError(f"{prefix}multiplier", "multiplier M must be > 0 (§6.1)")
+    if trade.tick_size < 0:
+        raise InvalidInputError(f"{prefix}tick_size", "tick_size must be >= 0 (§6.2)")
+    if not 0 <= trade.currency_decimals <= 8:
+        raise InvalidInputError(f"{prefix}currency_decimals", "currency_decimals must be in 0..8 (§6.4)")
+    fills: dict[str, _Pair] = {}
+    for name, leg, u in (
+        ("entry", trade.entry, trade.side.d),
+        ("exit", trade.exit, -trade.side.d),
+    ):
+        check_decimal_bounds(leg.mid_price, f"{prefix}{name}.mid_price")
+        check_decimal_bounds(leg.spread_bps, f"{prefix}{name}.spread_bps")
+        check_decimal_bounds(leg.slippage_bps, f"{prefix}{name}.slippage_bps")
+        if leg.mid_price <= 0:
+            raise InvalidInputError(f"{prefix}{name}.mid_price", "mid price must be > 0 (§6.1)")
+        if leg.spread_bps < 0:
+            raise InvalidInputError(f"{prefix}{name}.spread_bps", "spread_bps must be >= 0 (§6.1)")
+        if leg.slippage_bps < 0:
+            raise InvalidInputError(f"{prefix}{name}.slippage_bps", "slippage_bps must be >= 0 (§6.1)")
+        fills[name] = _check_final_fill_positive(
+            mid=_dec_pair(leg.mid_price),
+) -> Decimal:
+    """The §6.4 raw-fee expression; caller owns checks and precision."""
+    return (
+        schedule.fixed_per_order
+        + schedule.per_unit * quantity
+        + schedule.notional_rate * (quantity * multiplier * fill_price)
+    )
+
+
+def raw_fee(
+    schedule: CommissionSchedule,
+    quantity: Decimal,
+    multiplier: Decimal,
+    fill_price: Decimal,
+) -> Decimal:
+    """Unrounded per-leg fee before the minimum and currency rounding (§6.4).
+
+    Computed exactly (graph-sized precision): no intermediate
+    rounding may push the fee across the final HALF_UP boundary
+    (FIX-T011-1 / F03).
+    """
+    _check_schedule(schedule)
+    prec = fee_required_precision(schedule, quantity, multiplier, fill_price, 0)
+    if getcontext().prec >= prec:
+        return _raw_fee_amount(schedule, quantity, multiplier, fill_price)
+    with precision_context(prec):
+        return _raw_fee_amount(schedule, quantity, multiplier, fill_price)
+
+
+def calculate_fee(
+    schedule: CommissionSchedule,
+    quantity: Decimal,
+    multiplier: Decimal,
+    fill_price: Decimal,
+    currency_decimals: int,
+) -> Decimal:
+    """Per-leg commission: ``round_currency(max(minimum, raw_fee))`` (§6.4).
+
+    ``quantity``, ``multiplier`` and ``fill_price`` describe the leg being
+    charged; the caller (``ledger.calculate_trade``) invokes this once for
+    the entry schedule and once for the exit schedule, so each side pays
+    its own fixed fee and its own minimum.
+    """
+    _check_schedule(schedule)
+    if quantity <= 0:
+        raise InvalidInputError("quantity", "quantity q must be > 0 (§6.1)")
+    if multiplier <= 0:
+        raise InvalidInputError("multiplier", "multiplier M must be > 0 (§6.1)")
+    if fill_price <= 0:
+        raise InvalidInputError("fill_price", "fill price must be > 0 (§6.2)")
+    # When the caller (ledger/stops) already runs at the trade-graph
+    # precision, the ambient precision covers this fee graph and no
+    # nested context is opened (FIX-T011-8).
+    prec = fee_required_precision(
+        schedule, quantity, multiplier, fill_price, currency_decimals
+    )
+    if getcontext().prec >= prec:
+        raw = _raw_fee_amount(schedule, quantity, multiplier, fill_price)
+        return round_currency(max(schedule.minimum, raw), currency_decimals)
+    with precision_context(prec):
+        raw = _raw_fee_amount(schedule, quantity, multiplier, fill_price)
+        return round_currency(max(schedule.minimum, raw), currency_decimals)
+
+
+__all__ = [
+    "calculate_fee",
+    raw_fill: Decimal,
+    order_side: OrderSide,
+    tick_size: Decimal,
+) -> tuple[Decimal, Decimal]:
+    """Round ``raw_fill`` adversely to a tick (§6.2).
+
+    Returns ``(fill, rounding_unit_delta)`` where
+    ``rounding_unit_delta = u * (fill - raw_fill)`` is the adverse price
+    movement per unit of quantity (``u=+1`` BUY, ``u=-1`` SELL); it is
+    always ``>= 0`` and is 0 when the raw fill already sits on a tick or
+    when ``tick_size == 0``.
+    """
+    if tick_size < 0:
+        raise InvalidInputError("tick_size", "tick_size must be >= 0 (§6.2)")
+    if tick_size == 0:
+        return raw_fill, Decimal(0)
+    fill = _tick_multiple(raw_fill, tick_size, ceiling=order_side is OrderSide.BUY)
+    # Exact difference precision, inlined: span of the two operands
+    # plus carry. Under the leg precision (the ledger path) the
+    # ambient precision already covers it and no context is opened.
+    _fs, _fd, _fe = fill.as_tuple()
+    _rs, _rd, _re = raw_fill.as_tuple()
+    _top = _fe + len(_fd)
+    _rtop = _re + len(_rd)
+    if _rtop > _top:
+        _top = _rtop
+    _exp = _fe if _fe < _re else _re
+    needed = _top - _exp + 1
+    if getcontext().prec >= needed:
+        unit_delta = Decimal(order_side.u) * (fill - raw_fill)
+    else:
+        with precision_context(needed):
+            unit_delta = Decimal(order_side.u) * (fill - raw_fill)
+    if unit_delta == 0:
+        unit_delta = Decimal(0)  # normalize -0.00 from the SELL branch
+    return fill, unit_delta
+
+
+def round_to_tick(raw_fill: Decimal, order_side: OrderSide, tick_size: Decimal) -> Decimal:
+    """Final fill after adverse tick rounding (§6.2); the prices hook form."""
+    return apply_tick_rounding(raw_fill, order_side, tick_size)[0]
+
+
+def rounding_cost(
+    quantity: Decimal,
+    multiplier: Decimal,
+    order_side: OrderSide,
+    fill: Decimal,
+    raw_fill: Decimal,
+) -> Decimal:
+    """Per-leg tick rounding cost ``q * M * u * (fill - raw_fill)`` (§6.3)."""
+    with precision_context(required_precision(quantity, multiplier, fill, raw_fill)):
+        cost = quantity * multiplier * Decimal(order_side.u) * (fill - raw_fill)
+    if cost == 0:
+        cost = Decimal(0)  # fold -0.00 from the SELL branch (§6.3, F14)
+    return cost
+
+
+__all__ = [
+    "apply_tick_rounding",
+| `BatchReport` | `schema`, `trade_count`, `totals`, `rows`, `validation_summary` |
+
+### 7.2 JSON schema 与 API
+
+- 输入 schema：`frictionledger.trade/v1`
+- 批量输入：`frictionledger.batch/v1`
+- 输出 schema：`frictionledger.report/v1`
+- 所有 Decimal 输入/输出使用十进制字符串；不接受 JSON 浮点数作为权威数值。
+- 必须保留输入 `trade_id`；每条输出包含 `spread_convention`、计算版本和成本分项。
+
+核心函数：
+
+```python
+calculate_trade(trade: TradeInput) -> TradeLedger
+calculate_stop(trade: TradeInput, rule: StopRule) -> StopLedger
+compare_spread_conventions(trade: TradeInput) -> ConventionComparison
+calculate_batch(trades: list[TradeInput]) -> BatchReport
+
+## 11. 验证指标与验收门槛
+
+| ID | 指标 | 通过门槛 | 验证方式 |
+|---|---|---|---|
+| V01 | Golden 样本 | 至少 8 个固定样本全部与独立 Oracle 一致 | Decimal vs Fraction |
+| V02 | 生成式/性质测试 | 固定 seed 至少 1,000 组 LONG/SHORT 参数 parity 100% | pytest |
+| V03 | 守恒 | 每笔 `gross - net == total_friction` | 所有 Golden + 随机样本 |
+| V04 | 价差语义 | quote-width 与 per-fill 的平盘往返成本符合定义 | 两种模式各自 oracle |
+| V05 | 方向对称 | 镜像 LONG/SHORT 的成本符号与 fill side 正确 | 参数化测试 |
+| V06 | 止损 | ENTRY_MID 不随 entry cost 改变 trigger；ENTRY_FILL 会随 entry fill 改变 | 固定样本 |
+| V07 | Tick | BUY 向上、SELL 向下取整；rounding cost 非负 | 边界样本 |
+| V08 | Mutation | 至少 8 个语义变异均被测试杀死 | 变异脚本/人工植入 |
+| V09 | Batch | 10,000 笔合成交易核心计算 ≤3 秒（记录 VM 环境） | benchmark |
+| V10 | Offline | 本地 UI 完整流程无外部网络请求 | 自动化网络探针 |
+78:def _decimal_text(value: Decimal) -> str:
+96:def _parse_axis(values: Iterable[object], field: str) -> tuple[Decimal, ...]:
+156:    def cell_at(self, spread_bps: Decimal, slippage_bps: Decimal) -> SensitivityCell:
+165:    def net_pnl_grid(self) -> tuple[tuple[Decimal, ...], ...]:
+174:def sensitivity_matrix(
+271:def waterfall_data(ledger: TradeLedger) -> WaterfallData:
+361:def sensitivity_csv_text(matrix: SensitivityMatrix) -> str:
+56:def preset_names() -> list[str]:
+61:def load_preset_trade(name: str, examples_dir: str | Path) -> TradeInput:
+101:def _shift_exponent(value: Decimal, delta: int) -> Decimal:
+114:def percent_to_fraction_str(percent_text: str) -> str:
+127:def fraction_to_percent_str(fraction: Decimal) -> str:
+135:def state_from_trade(trade: TradeInput) -> dict[str, object]:
+167:def _text(state: dict[str, object], key: str) -> str:
+172:def build_trade_dict(state: dict[str, object]) -> dict:
+221:def try_build_trade(
+271:def field_label(field: str) -> str:
+308:def convention_semantics(convention: str) -> str:
+313:def anchor_basis_text(anchor: StopAnchor) -> str:
+329:def format_money(value: Decimal, currency: str, decimals: int) -> str:
+342:def format_price(value: Decimal) -> str:
+347:def format_bps(value: Decimal) -> str:
+def test_fix8_validation_cache_revalidates_replaced_trade():
+    import dataclasses
+
+    trade = _programmatic_trade()
+    validate_trade(trade)
+    validate_trade(trade)  # cache hit: still passes
+    # Exit leg of a LONG is a SELL: spread 30000 (h=15000, a=1.5)
+    # drives its raw fill non-positive.
+    bad = dataclasses.replace(
+        trade, exit=LegInput(D("100"), D("30000"), D("0"))
+    )
+    with pytest.raises(InvalidInputError):
+        validate_trade(bad)
+
+
+def test_fix8_validation_cache_is_representation_sensitive():
+    # Equal values, different Decimal representations: the exponent
+    # floor (-150) rejects only the trailing-zero-heavy form, and the
+    # cache must not let the accepted form's success leak across.
+    normal = _programmatic_trade(quantity=D("1.5E-100"))
+    heavy = _programmatic_trade(
+        quantity=Decimal((0, (1, 5) + (0,) * 58, -159))
+    )
+    assert normal.quantity == heavy.quantity
+    validate_trade(normal)
+    with pytest.raises(InvalidInputError) as excinfo:
+        validate_trade(heavy)
+    assert "exponent" in excinfo.value.reason
+
+
+def _fraction_reference_accepts(trade: TradeInput) -> bool:
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; sed -n '329,359p' ui/components.py; sed -n '174,185p;205,224p' src/frictionledger/core/sensitivity.py; cat src/frictionledger/core/rounding.py|tail -54; sed -n '145,169p' src/frictionledger/core/fees.py; grep -n 'MAX_SERIALIZED' src/frictionledger/{validation,io/json_io}.py; sed -n '190,206p' src/frictionledger/core/ledger.py; cat examples/FL-A.json" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 0ms:
+def format_money(value: Decimal, currency: str, decimals: int) -> str:
+    """Fixed-decimal money string, e.g. ``-4.00 USD``.
+
+    Display rounding only (ROUND_HALF_UP to the currency decimals); the
+    core value stays exact and downloads carry exact decimal strings.
+    The quantize goes through the core ``round_currency`` helper, whose
+    precision widens with the amount, so a large value formats instead
+    of raising ``InvalidOperation`` (FIX-T011-1 / F04).
+    """
+    rounded = round_currency(value, decimals)
+    return f"{rounded:,.{decimals}f} {currency}"
+
+
+def format_price(value: Decimal) -> str:
+    """Exact price string (normalized decimal, no display rounding)."""
+    return decimal_str(value)
+
+
+def format_bps(value: Decimal) -> str:
+    """Basis-point string with its unit always attached (§5.3)."""
+    return f"{decimal_str(value)} bps"
+
+
+# --- result table builders (core outputs only, no recomputation) --------------
+
+
+def kpi_values(
+    ledger: TradeLedger, currency: str, decimals: int
+) -> list[tuple[str, str]]:
+    """The four KPI cards of §5.1, in display order."""
+    return [
+def sensitivity_matrix(
+    trade: TradeInput,
+    spread_bps_values: Sequence[Decimal | int | str],
+    slippage_bps_values: Sequence[Decimal | int | str],
+) -> SensitivityMatrix:
+    """Recompute ``trade`` over a spread x slippage scenario grid.
+
+    Both legs receive the same grid spread/slippage in each cell; the
+    spread convention and every other trade parameter (mids, quantity,
+    multiplier, commissions, tick size, stop rule) are unchanged.
+    Each cell is produced by ``calculate_trade`` — no formula is
+    duplicated here — so any cell can be verified by calling the core
+        for spread in spreads:
+            scenario = dataclasses.replace(
+                trade,
+                entry=LegInput(
+                    mid_price=trade.entry.mid_price,
+                    spread_bps=spread,
+                    slippage_bps=slippage,
+                ),
+                exit=LegInput(
+                    mid_price=trade.exit.mid_price,
+                    spread_bps=spread,
+                    slippage_bps=slippage,
+                ),
+            )
+            ledger = calculate_trade(scenario)
+            cells.append(
+                SensitivityCell(
+                    spread_bps=spread,
+                    slippage_bps=slippage,
+                    gross_pnl=ledger.gross_pnl,
+    always ``>= 0`` and is 0 when the raw fill already sits on a tick or
+    when ``tick_size == 0``.
+    """
+    if tick_size < 0:
+        raise InvalidInputError("tick_size", "tick_size must be >= 0 (§6.2)")
+    if tick_size == 0:
+        return raw_fill, Decimal(0)
+    fill = _tick_multiple(raw_fill, tick_size, ceiling=order_side is OrderSide.BUY)
+    # Exact difference precision, inlined: span of the two operands
+    # plus carry. Under the leg precision (the ledger path) the
+    # ambient precision already covers it and no context is opened.
+    _fs, _fd, _fe = fill.as_tuple()
+    _rs, _rd, _re = raw_fill.as_tuple()
+    _top = _fe + len(_fd)
+    _rtop = _re + len(_rd)
+    if _rtop > _top:
+        _top = _rtop
+    _exp = _fe if _fe < _re else _re
+    needed = _top - _exp + 1
+    if getcontext().prec >= needed:
+        unit_delta = Decimal(order_side.u) * (fill - raw_fill)
+    else:
+        with precision_context(needed):
+            unit_delta = Decimal(order_side.u) * (fill - raw_fill)
+    if unit_delta == 0:
+        unit_delta = Decimal(0)  # normalize -0.00 from the SELL branch
+    return fill, unit_delta
+
+
+def round_to_tick(raw_fill: Decimal, order_side: OrderSide, tick_size: Decimal) -> Decimal:
+    """Final fill after adverse tick rounding (§6.2); the prices hook form."""
+    return apply_tick_rounding(raw_fill, order_side, tick_size)[0]
+
+
+def rounding_cost(
+    quantity: Decimal,
+    multiplier: Decimal,
+    order_side: OrderSide,
+    fill: Decimal,
+    raw_fill: Decimal,
+) -> Decimal:
+    """Per-leg tick rounding cost ``q * M * u * (fill - raw_fill)`` (§6.3)."""
+    with precision_context(required_precision(quantity, multiplier, fill, raw_fill)):
+        cost = quantity * multiplier * Decimal(order_side.u) * (fill - raw_fill)
+    if cost == 0:
+        cost = Decimal(0)  # fold -0.00 from the SELL branch (§6.3, F14)
+    return cost
+
+
+__all__ = [
+    "apply_tick_rounding",
+    "round_to_tick",
+    "rounding_cost",
+]
+    # When the caller (ledger/stops) already runs at the trade-graph
+    # precision, the ambient precision covers this fee graph and no
+    # nested context is opened (FIX-T011-8).
+    prec = fee_required_precision(
+        schedule, quantity, multiplier, fill_price, currency_decimals
+    )
+    if getcontext().prec >= prec:
+        raw = _raw_fee_amount(schedule, quantity, multiplier, fill_price)
+        return round_currency(max(schedule.minimum, raw), currency_decimals)
+    with precision_context(prec):
+        raw = _raw_fee_amount(schedule, quantity, multiplier, fill_price)
+        return round_currency(max(schedule.minimum, raw), currency_decimals)
+
+
+__all__ = [
+    "calculate_fee",
+    "quantize_precision",
+    "raw_fee",
+    "round_currency",
+]
+src/frictionledger/validation.py:34:    MAX_SERIALIZED_DECIMAL_LENGTH,
+src/frictionledger/validation.py:112:    if expanded > MAX_SERIALIZED_DECIMAL_LENGTH:
+src/frictionledger/validation.py:115:            f"decimal expanded length {expanded} exceeds {MAX_SERIALIZED_DECIMAL_LENGTH} (§7.2 numeric bounds)",
+src/frictionledger/io/json_io.py:42:    MAX_SERIALIZED_DECIMAL_LENGTH,
+src/frictionledger/io/json_io.py:62:# MAX_SERIALIZED_DECIMAL_LENGTH (F12 serialization bound) lives in
+src/frictionledger/io/json_io.py:75:    would exceed ``MAX_SERIALIZED_DECIMAL_LENGTH`` characters raises
+src/frictionledger/io/json_io.py:84:    if expanded > MAX_SERIALIZED_DECIMAL_LENGTH:
+src/frictionledger/io/json_io.py:87:            f"(limit {MAX_SERIALIZED_DECIMAL_LENGTH}, §7.2 numeric bounds)"
+src/frictionledger/io/json_io.py:511:    "MAX_SERIALIZED_DECIMAL_LENGTH",
+        )
+        total_friction = (
+            components[0]
+            + components[1]
+            + components[2]
+            + components[3]
+            + components[4]
+            + components[5]
+            + components[6]
+            + components[7]
+        )
+        net_pnl = gross_pnl - total_friction
+        friction_bps = (
+            total_friction
+            / (trade.entry.mid_price * trade.quantity * trade.multiplier)
+            * Decimal(10000)
+        )
+{
+  "schema": "frictionledger.trade/v1",
+  "trade_id": "FL-A",
+  "currency": "USD",
+  "side": "LONG",
+  "quantity": "10",
+  "multiplier": "1",
+  "spread_convention": "QUOTE_WIDTH",
+  "entry": {
+    "mid_price": "100",
+    "spread_bps": "20",
+    "slippage_bps": "5"
+  },
+  "exit": {
+    "mid_price": "100",
+    "spread_bps": "20",
+    "slippage_bps": "5"
+  },
+  "commission_entry": {
+    "fixed_per_order": "0",
+    "per_unit": "0",
+    "notional_rate": "0.0005",
+    "minimum": "0"
+  },
+  "commission_exit": {
+    "fixed_per_order": "0",
+    "per_unit": "0",
+    "notional_rate": "0.0005",
+    "minimum": "0"
+  },
+  "tick_size": "0",
+  "currency_decimals": 2
+}
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; PYTHONPATH=src .venv/bin/python -B - <<'PY'
+import runpy
+globals().update(runpy.run_path('tests/unit/test_fix_t011_6789.py'))
+from unittest.mock import patch
+def case(q='1e40',m='1e40',x='2e40',s='0',l='0'):
+ return fla(quantity=q,multiplier=q,entry=dict(mid_price=m,spread_bps=s,slippage_bps=l),exit=dict(mid_price=x,spread_bps=s,slippage_bps=l),commission_entry=_comm('0.01'),commission_exit=_comm())
+from frictionledger.core.sensitivity import sensitivity_matrix
+from decimal import localcontext
+with patch.object(Path,'read_bytes',return_value=json.dumps(case()).encode()):assert cli.main(['calculate','/tmp/f01.json'])==0
+a='9'*50+'e51'
+rows=[]
+for c in [case('1e100','1e100','2e100','1e-100','5'),case('1e-100','3e-100','1e-100','20','5'),case(a,a,'1e-100','20','5'),case('1e-100','1e-100','1e-100')]:
+ c.update(stop=dict(loss_pct='0.'+'4'+'9'*49,anchor='ENTRY_FILL'),tick_size='1e-100' if c['exit']['mid_price']"'!='"'1e-100' else '0')
+ c['commission_exit']['minimum']='1.005'
+ t=parse_trade(c);rows.append(t);r=calculate_trade(t);_assert_exact_ledger(r)
+ f=Fraction(r.total_friction)*10000/Fraction(t.entry.mid_price)/Fraction(t.quantity)/Fraction(t.multiplier)
+ err=abs(Fraction(r.friction_bps)-f);assert err<Fraction(1,10**12)
+ print(trade_required_precision(t),float(err),err==0,r.exit_ledger.commission,parity_lib.compare_case(c)[0][:1])
+ assert json_io.parse_report(json.loads(json_io.report_to_json_text(calculate_batch([t])))).rows[0]==r
+ assert sensitivity_matrix(t,[c['entry']['spread_bps']],[c['entry']['slippage_bps']]).cells[0].net_pnl==r.net_pnl
+b=calculate_batch(rows*2500)
+for k in ['gross_pnl','net_pnl','total_friction']:assert Fraction(getattr(b.totals,k))==2500*sum(Fraction(getattr(r,k)) for r in b.rows[:4])
+print(b.trade_count)
+PY" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 1947ms:
+trade_id=FL-A spread_convention=QUOTE_WIDTH
+calculation_version=frictionledger.calc/v1 schema=frictionledger.report/v1
+gross_pnl=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 total_friction=0.01 net_pnl=999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.99 friction_bps=0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001
+380 0.0 True 1.01 []
+372 0.0 True 1.01 []
+923 0.0 False 1.01 []
+363 0.0 True 1.01 []
+10000
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; PYTHONPATH=src .venv/bin/python -B - <<'PY'
+import runpy
+globals().update(runpy.run_path('tests/unit/test_fix_t011_6789.py'))
+from unittest.mock import patch
+import os
+for phase,old in [('install',0),('install',1),('backup',1),('duplicate',1),('cleanup',1),('restore',1),('ok',1)]:
+ a,b='/tmp/x/a','/tmp/y/b';fs={a:'A',b:'B'} if old else {};before=fs.copy()
+ def temp(p,v):fs[str(p)+'.tmp']=v;return str(p)+'.tmp'
+ def rename(s,d):
+  s,d=str(s),str(d)
+  if (phase in ['install','restore'] and s==b+'.tmp') or (phase=='backup' and s==b) or (phase=='restore' and s==b+'.bak'):raise OSError('fail '+s)
+  fs[d]=fs.pop(s)
+ def unlink(p):
+  if phase=='cleanup' and str(p)==b+'.bak':raise OSError()
+  if fs.pop(str(p),None)==None:raise FileNotFoundError()
+ with patch.object(json_io,'_write_temp_file',temp),patch.object(json_io,'_reserve_backup_name',lambda p:str(p)+'.bak'),patch.object(Path,'exists',lambda p:str(p) in fs),patch.object(os,'replace',rename),patch.object(os,'unlink',unlink):
+  try:json_io.atomic_write_many([(a,'newA'),(a if phase=='duplicate' else b,'newB')]);print('success',phase,fs)
+  except OSError as e:print(phase,e,fs)
+ if phase in ['backup','install','duplicate']:assert fs==before
+
+PY" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 183ms:
+install fail /tmp/y/b.tmp {}
+install fail /tmp/y/b.tmp {'/tmp/x/a': 'A', '/tmp/y/b': 'B'}
+backup fail /tmp/y/b {'/tmp/y/b': 'B', '/tmp/x/a': 'A'}
+duplicate duplicate output target: /tmp/x/a {'/tmp/x/a': 'A', '/tmp/y/b': 'B'}
+success cleanup {'/tmp/y/b.bak': 'B', '/tmp/x/a': 'newA', '/tmp/y/b': 'newB'}
+restore fail /tmp/y/b.tmp {'/tmp/y/b.bak': 'B', '/tmp/x/a': 'A'}
+success ok {'/tmp/x/a': 'newA', '/tmp/y/b': 'newB'}
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; PYTHONPATH=src .venv/bin/python -B - <<'PY'
+import runpy
+globals().update(runpy.run_path('tests/unit/test_fix_t011_6789.py'))
+from unittest.mock import patch
+def case(q='1e40',m='1e40',x='2e40',s='0',l='0'):
+ return fla(quantity=q,multiplier=q,entry=dict(mid_price=m,spread_bps=s,slippage_bps=l),exit=dict(mid_price=x,spread_bps=s,slippage_bps=l),commission_entry=_comm('0.01'),commission_exit=_comm())
+from decimal import localcontext
+import frictionledger.core.ledger as led
+for k in [15,40]:
+ v='1e'+str(k)
+ t=parse_trade(case(v,v,v,'20','5'))
+ with patch.object(led,'trade_required_precision',return_value=28):
+  try:print(k,calculate_batch([t]).validation_summary,calculate_trade(t).total_friction)
+  except Exception as e:print(k,e)
+for s in ['1.'+'2'*49,'1e-100','1.5e-98']:
+ frac=ui.percent_to_fraction_str(s)
+ try:
+  t=parse_trade(fla(stop=dict(loss_pct=frac,anchor='ENTRY_MID')))
+  assert parse_trade(ui.build_trade_dict(ui.state_from_trade(t)))==t;print(s,'pass')
+ except Exception as e:print(s,e)
+t=parse_trade(fla());object.__setattr__(t,'quantity',D('-1'));validate_trade(t);print('mutated accepted')
+with localcontext() as ctx:
+ t=parse_trade(case('3','3','4'));ctx.clear_flags()
+ r=calculate_trade(t);print(ctx.prec,[x.__name__ for x,y in ctx.flags.items() if y],r.friction_bps)
+ ctx.prec=500; print('same',calculate_trade(t)==r)
+for s in _LEXICAL_SAMPLES:
+ try:parse_trade(fla(quantity=s));ok=True
+ except InvalidInputError:ok=False
+ if ok"'!=bool(re.search(next(iter(_schema_patterns('"'trade.schema.json'))),s)):print('quantity mismatch',repr(s))
+
+PY" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 401ms:
+15 internal error: component sum != total_friction violated (§6.3/§6.5)
+40 calculation_version=frictionledger.calc/v1; 1 trade(s) calculated; per-trade conservation gross_pnl - net_pnl == total_friction and component sum == total_friction verified exactly (§6.5) 3.000000000000000000000000000E+117
+1.2222222222222222222222222222222222222222222222222 pass
+1e-100 INVALID_INPUT: stop.loss_pct: decimal adjusted exponent -102 exceeds ±100 (§7.2 numeric bounds)
+1.5e-98 pass
+mutated accepted
+28 ['Inexact', 'Rounded'] 3.7037037037037037037037037037037037037037037037037
+same False
+quantity mismatch '-0'
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; git show c6fddd8:src/frictionledger/core/prices.py|grep -nE 'prec|context'|tail -13; sed -n '185,283p' PROJECT_BOOK.md; sed -n '34,67p' src/frictionledger/core/rounding.py; grep -n 'MAX_SERIALIZED_DECIMAL_LENGTH =' src/frictionledger/*.py; grep -n 'except' src/frictionledger/cli.py; grep -n 'def ' tests/oracle/parity_lib.py|head; grep -n 'def ' src/frictionledger/core/fees.py" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 1ms:
+100:@contextmanager
+101:def decimal_context(*values: Decimal) -> Iterator[None]:
+102:    """Run core arithmetic at a precision exact for ``values`` (§6).
+104:    The precision is ``required_precision(*values)`` and never below
+105:    the ambient context precision, so nested calls can only widen,
+108:    with localcontext() as ctx:
+109:        needed = required_precision(*values)
+110:        if ctx.prec < needed:
+111:            ctx.prec = needed
+188:    with decimal_context(
+242:    "decimal_context",
+245:    "required_precision",
+249:    "trade_precision_values",
+
+### 6.1 符号与输入
+
+- `d = +1` 表示 LONG，`d = -1` 表示 SHORT。
+- `q > 0`：交易数量；`M > 0`：合约乘数。
+- `m_e > 0`、`m_x > 0`：开仓、平仓参考中间价。
+- `s_e`、`s_x`：输入的价差 bps；必须非负。
+- `l_e`、`l_x`：每次执行的 adverse slippage bps；必须非负。
+- `bps = 1 / 10,000`。
+- `spread_convention` 必须是以下之一：
+  - `QUOTE_WIDTH`：输入代表完整 bid-ask quote width；每次执行只计半份价差，即 `spread_per_fill_bps = input_spread_bps / 2`。
+  - `PER_FILL_ADVERSE`：输入代表每次成交的 adverse spread cost；每次执行完整计入，即 `spread_per_fill_bps = input_spread_bps`。
+
+**这两种口径不是同一个参数的两种显示方式。** 在平盘往返中，`QUOTE_WIDTH` 的开仓与平仓合计价差成本约等于一个完整 quote width；`PER_FILL_ADVERSE` 的往返价差成本约等于输入 per-fill rate 的两倍。实际交易所/回测引擎的定义必须由使用者核实。
+
+### 6.2 每边成交价
+
+令 `h_i` 为每边实际计入的 spread bps：
+
+- `QUOTE_WIDTH`：`h_i = s_i / 2`
+- `PER_FILL_ADVERSE`：`h_i = s_i`
+
+令 `a_i = (h_i + l_i) / 10,000`。
+
+开仓交易方向符号 `u_e = d`；平仓交易方向符号 `u_x = -d`。`u=+1` 表示 BUY，`u=-1` 表示 SELL。
+
+未做 tick rounding 的模拟成交价：
+
+`raw_fill_i = mid_i × (1 + u_i × a_i)`
+
+解释：
+- LONG：开仓 BUY，高于 mid；平仓 SELL，低于 mid。
+- SHORT：开仓 SELL，低于 mid；平仓 BUY，高于 mid。
+
+若用户输入 `tick_size > 0`：
+- BUY 的最终成交价向上取整到 tick；
+- SELL 的最终成交价向下取整到 tick；
+- tick rounding 的增量成本单独记账，不并入 spread 或 slippage。
+若 `tick_size = 0`，不做 tick rounding。
+
+输入验证必须保证最终成交价为正；若参数导致非正成交价，返回 `INVALID_INPUT`。
+
+### 6.3 逐边成本
+
+每边价差成本：
+
+`spread_cost_i = q × M × mid_i × h_i / 10,000`
+
+每边滑点成本：
+
+`slippage_cost_i = q × M × mid_i × l_i / 10,000`
+
+每边 tick rounding 成本：
+
+`rounding_cost_i = q × M × u_i × (fill_i - raw_fill_i)`
+
+按 adverse rounding 规则，该值不得为负；若出现负值，测试必须失败。
+
+### 6.4 双边佣金
+
+开仓与平仓分别使用各自的 `CommissionSchedule`：
+
+`raw_fee_i = fixed_per_order_i + per_unit_i × q + notional_rate_i × (q × M × fill_i)`
+
+`fee_i = round_currency(max(minimum_i, raw_fee_i), currency_decimals, HALF_UP)`
+
+- `fixed_per_order`：每个 leg 一次固定费用。
+- `per_unit`：按本次 leg 数量收费。
+- `notional_rate`：按本次成交名义金额比例收费。
+- `minimum`：每个 leg 的最低收费。
+- `currency_decimals`：0–8，默认 2；每边佣金单独按 `ROUND_HALF_UP` 取币种小数位。
+- 不允许负费率/返佣；MVP 不实现阶梯费率和 maker/taker 条件。
+
+### 6.5 毛盈亏、摩擦成本与净盈亏
+
+`gross_pnl = d × q × M × (exit_mid - entry_mid)`
+
+`total_friction = entry_spread + exit_spread + entry_slippage + exit_slippage + entry_rounding + exit_rounding + entry_fee + exit_fee`
+
+`net_pnl = gross_pnl - total_friction`
+
+核心守恒断言：
+
+`gross_pnl - net_pnl == total_friction`
+
+`friction_bps = total_friction / (entry_mid × q × M) × 10,000`
+
+`friction_bps` 的分母固定为开仓参考名义金额，不能在不同报告中改变。
+
+### 6.6 止损触发价与止损成交价
+
+止损规则为 `stop_loss_pct ∈ [0, 0.5]`，锚点 `anchor ∈ {ENTRY_MID, ENTRY_FILL}`。
+
+- `ENTRY_MID`：`anchor_price = entry_mid`
+- `ENTRY_FILL`：`anchor_price = entry_fill`
+
+策略参考触发价（以 mid 参考序列表达）：
+
+`stop_trigger_mid = anchor_price × (1 - d × stop_loss_pct)`
+
+from decimal import Decimal, getcontext
+from functools import lru_cache
+
+from ..models import OrderSide
+from ..validation import InvalidInputError
+from .prices import precision_context, required_precision
+
+
+@lru_cache(maxsize=1024)
+def _tick_ratio(tick_size: Decimal) -> tuple[int, int]:
+    return tick_size.as_integer_ratio()
+
+
+def _tick_multiple(raw_fill: Decimal, tick_size: Decimal, *, ceiling: bool) -> Decimal:
+    """Smallest (ceiling) or largest (floor) tick multiple around ``raw_fill``."""
+    raw_num, raw_den = raw_fill.as_integer_ratio()
+    tick_num, tick_den = _tick_ratio(tick_size)
+    # ratio = raw_fill / tick_size = (raw_num * tick_den) / (raw_den * tick_num)
+    numerator = raw_num * tick_den
+    denominator = raw_den * tick_num  # > 0 because tick_size > 0
+    if ceiling:
+        count = -((-numerator) // denominator)
+    else:
+        count = numerator // denominator
+    # Decimal(count) is exact; the product needs the count's digits
+    # plus the tick coefficient's digits to stay exact at any scale.
+    count_digits = len(str(abs(count))) if count else 1
+    needed = max(50, count_digits + len(tick_size.as_tuple().digits) + 10)
+    if getcontext().prec >= needed:
+        return Decimal(count) * tick_size
+    with precision_context(needed):
+        return Decimal(count) * tick_size
+
+src/frictionledger/models.py:29:MAX_SERIALIZED_DECIMAL_LENGTH = 10_000
+140:    except InvalidInputError as exc:
+143:    except DecimalException as exc:
+149:    except OSError as exc:
+152:    except (RuntimeError, ArithmeticError, ValueError) as exc:
+51:def _main_ledger(case: dict):
+58:def _check(label: str, oracle_value: Fraction, main_value, exact: bool,
+74:def compare_case(case: dict, mutation: str | None = None) -> tuple[list[str], Fraction]:
+111:def main_expected_values(case: dict) -> dict[str, Decimal | str]:
+155:def _is_terminating(frac: Fraction) -> bool:
+164:def compare_main_to_expected(case: dict, expected: dict) -> list[str]:
+221:def canonical_oracle_json(case: dict) -> str:
+225:    def convert(value):
+235:def canonical_hash(case: dict) -> str:
+239:def fraction_to_decimal_string(value: Fraction) -> str:
+39:def _check_schedule(schedule: CommissionSchedule) -> None:
+55:def quantize_precision(amount: Decimal, currency_decimals: int) -> int:
+69:def round_currency(amount: Decimal, currency_decimals: int) -> Decimal:
+90:def _raw_fee_amount(
+104:def raw_fee(
+124:def calculate_fee(
+
+codex
+The six original reproductions passed, including the mocked rename failures. I also found that a second failure during rollback can leave a target missing, and that the precision guard can miss a lost cent when I deliberately force the old precision. I’ll check those limits separately from normal calculations.
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; ls tests; ls tests/{unit,oracle}; sed -n '39,90p' src/frictionledger/core/fees.py; sed -n '115,170p' src/frictionledger/validation.py; sed -n '340,387p' src/frictionledger/validation.py; grep -nE 'def |\\.write|open\\(' tests/oracle/test*.py|head -30; sed -n '283,294p' PROJECT_BOOK.md" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 0ms:
+__pycache__
+golden
+integration
+oracle
+test_smoke.py
+unit
+tests/oracle:
+__pycache__
+casegen.py
+fraction_oracle.py
+parity_lib.py
+test_parity.py
+
+tests/unit:
+__pycache__
+test_charts.py
+test_cli.py
+test_fees.py
+test_fix_t011_235.py
+test_fix_t011_6789.py
+test_fla_full.py
+test_io.py
+test_ledger.py
+test_precision.py
+test_prices.py
+test_rounding.py
+test_sensitivity.py
+test_stops.py
+test_ui_helpers.py
+test_validation.py
+def _check_schedule(schedule: CommissionSchedule) -> None:
+    for attr, value in zip(
+        _SCHEDULE_FIELDS,
+        (
+            schedule.fixed_per_order,
+            schedule.per_unit,
+            schedule.notional_rate,
+            schedule.minimum,
+        ),
+    ):
+        if not isinstance(value, Decimal) or not value.is_finite():
+            raise InvalidInputError(f"commission.{attr}", "commission fields must be finite Decimal values (§6.4)")
+        if value < 0:
+            raise InvalidInputError(f"commission.{attr}", "commission fields must be >= 0; rebates are not supported (§6.4)")
+
+
+def quantize_precision(amount: Decimal, currency_decimals: int) -> int:
+    """Precision under which quantizing ``amount`` cannot overflow.
+
+    The quantized coefficient has ``integer_digits + currency_decimals``
+    digits, plus one more when HALF_UP carries (``9.99`` -> ``10.00``);
+    the precision covers that with margin and never drops below 50.
+    """
+    if amount == 0:
+        integer_digits = 1
+    else:
+        integer_digits = max(1, amount.adjusted() + 1)
+    return max(50, integer_digits + currency_decimals + 2)
+
+
+def round_currency(amount: Decimal, currency_decimals: int) -> Decimal:
+    """Round ``amount`` to ``currency_decimals`` places, ROUND_HALF_UP (§6.4).
+
+    The quantize runs at ``quantize_precision`` so an amount of any
+    magnitude rounds instead of raising ``decimal.InvalidOperation``
+    (FIX-T011-1 / F04). This is the single quantize helper every
+    currency-rounding call site goes through.
+    """
+    if isinstance(currency_decimals, bool) or not isinstance(currency_decimals, int):
+        raise InvalidInputError("currency_decimals", "currency_decimals must be an integer in 0..8 (§6.4)")
+    if not 0 <= currency_decimals <= 8:
+        raise InvalidInputError("currency_decimals", "currency_decimals must be in 0..8 (§6.4)")
+    if not isinstance(amount, Decimal) or not amount.is_finite():
+        raise InvalidInputError("amount", "amount must be a finite Decimal value (§6.4)")
+    needed = quantize_precision(amount, currency_decimals)
+    if getcontext().prec >= needed:
+        return amount.quantize(_QUANTA[currency_decimals], rounding=ROUND_HALF_UP)
+    with precision_context(needed):
+        return amount.quantize(_QUANTA[currency_decimals], rounding=ROUND_HALF_UP)
+
+
+def _raw_fee_amount(
+            f"decimal expanded length {expanded} exceeds {MAX_SERIALIZED_DECIMAL_LENGTH} (§7.2 numeric bounds)",
+        )
+    return value
+
+
+class InvalidInputError(ValueError):
+    """INVALID_INPUT failure with a field path (e.g. ``entry.spread_bps``)."""
+
+    def __init__(self, field: str, reason: str) -> None:
+        self.field = field
+        self.reason = reason
+        super().__init__(f"INVALID_INPUT: {field}: {reason}")
+
+
+def _parse_decimal(value: object, field: str, *, output: bool) -> Decimal:
+    if isinstance(value, bool) or isinstance(value, (int, float)):
+        raise InvalidInputError(field, "JSON number is not an authoritative numeric value; use a decimal string")
+    bounds = check_output_decimal_bounds if output else check_decimal_bounds
+    if isinstance(value, Decimal):
+        return bounds(value, field)
+    if isinstance(value, str):
+        # No stripping (FIX-T011-9): the schema pattern rejects
+        # surrounding whitespace, so the parser does too. The grammar
+        # bounds the exponent literal to at most 3 digits, so Decimal
+        # construction can never be handed an absurd exponent (F12);
+        # the numeric bounds below reject out-of-range values.
+        if not _DECIMAL_RE.match(value):
+            raise InvalidInputError(field, f"not a decimal string: {value!r}")
+        try:
+            parsed = Decimal(value)
+        except InvalidOperation:
+            raise InvalidInputError(field, f"not a decimal string: {value!r}") from None
+        return bounds(parsed, field)
+    raise InvalidInputError(field, f"expected a decimal string, got {type(value).__name__}")
+
+
+def parse_decimal(value: object, field: str) -> Decimal:
+    """Parse an authoritative input Decimal from a decimal string (§7.2).
+
+    JSON numbers — floats and ints alike — and bools are rejected: the
+    published schemas type every Decimal field as ``string``, so the
+    parser accepts exactly what the schema accepts (FIX-T011-5 / F09).
+    Programmatically supplied ``Decimal`` values are accepted after the
+    same numeric-bounds check that string values undergo (F12).
+    """
+    return _parse_decimal(value, field, output=False)
+
+
+def parse_output_decimal(value: object, field: str) -> Decimal:
+    """Parse a Decimal read back from a report document (§7.2 outputs).
+
+    Same string-only rule as :func:`parse_decimal`, but bounded by
+    serialized length instead of the input digit/exponent limits, so
+    legitimate high-precision outputs (e.g. ``friction_bps``) round-trip.
+    """
+    return _parse_decimal(value, field, output=True)
+    slippage_bps: Decimal,
+    convention: SpreadConvention,
+    u: int,
+    tick_size: Decimal,
+    field: str,
+) -> _Pair:
+    """Evaluate the §6.2 price formation exactly and require fill > 0.
+
+    ``raw_fill = mid * (1 + u * a)`` with ``a = (h + l) / 10000``; tick
+    rounding moves a BUY up and a SELL down to a tick multiple. The
+    rejection test is the formed price itself, not the adverse rate:
+    a BUY with ``a >= 1`` forms ``mid * (1 + a) > 0`` and is valid
+    (F07), while a SELL whose raw fill is positive but below one tick
+    floors to zero and is rejected here, at validation time (F05).
+    Exact integer-pair arithmetic keeps the check free of any Decimal
+    context rounding. Returns the final fill (the ENTRY_FILL stop
+    anchor needs it).
+    """
+    spread = _dec_pair(spread_bps)
+    # h = spread / 2 exactly: coeff * 5 at exp - 1.
+    h = (spread[0] * 5, spread[1] - 1) if convention is SpreadConvention.QUOTE_WIDTH else spread
+    adverse_sum = _pair_add(h, _dec_pair(slippage_bps))
+    adverse = (adverse_sum[0], adverse_sum[1] - 4)
+    factor = _pair_add((1, 0), (u * adverse[0], adverse[1]))
+    raw_fill = _pair_mul(mid, factor)
+    if raw_fill[0] <= 0:
+        raise InvalidInputError(
+            field,
+            "spread+slippage would drive the fill price non-positive (§6.2)",
+        )
+    fill = raw_fill
+    if tick_size > 0:
+        tick = _dec_pair(tick_size)
+        # count = raw_fill / tick_size as an exact integer ratio.
+        diff = raw_fill[1] - tick[1]
+        if diff >= 0:
+            numerator, denominator = raw_fill[0] * 10**diff, tick[0]
+        else:
+            numerator, denominator = raw_fill[0], tick[0] * 10 ** (-diff)
+        if u == 1:  # BUY: ceiling to the next tick multiple
+            count = -((-numerator) // denominator)
+        else:  # SELL: floor to the previous tick multiple
+            count = numerator // denominator
+        fill = (count * tick[0], tick[1])
+        if fill[0] <= 0:
+            raise InvalidInputError(
+                field,
+                "tick rounding would drive the fill price non-positive (§6.2)",
+38:def _golden(gid: str) -> dict:
+42:def _expected_map(oracle: dict) -> dict[str, Fraction]:
+76:def test_oracle_module_imports_no_main_implementation():
+87:def test_golden_expected_matches_oracle(gid):
+97:def test_golden_main_vs_oracle_parity(gid):
+104:def test_golden_main_matches_golden_expected_exactly(gid):
+113:def test_golden_exact_gate_detects_1e13_corruption(gid):
+128:def test_golden_fl_h_rejected_by_oracle_and_main():
+141:def test_section_8_book_values():
+161:def test_generated_1000_cases_parity_100_percent():
+176:def _assert_properties(case: dict) -> None:
+211:def test_properties_on_goldens_and_all_generated_cases():
+221:def test_stop_anchor_trigger_sensitivity():
+244:    def main_trigger(case):
+251:def test_long_short_flat_market_symmetry():
+265:def test_canonical_hash_stable_over_100_repetitions():
+288:def test_mutation_detected_by_golden_parity(mutation):
+298:def test_mutation_detected_by_generated_parity(mutation):
+`stop_trigger_mid = anchor_price × (1 - d × stop_loss_pct)`
+
+触发时平仓模拟成交价，使用平仓 leg 的价差语义、滑点、tick rounding 和平仓佣金重新计算。
+
+**重要边界：**
+- 若止损锚定 `ENTRY_MID`，改变开仓 spread/slippage 不改变策略参考触发价，但会改变止损触发时的净盈亏。
+- 若止损锚定 `ENTRY_FILL`，开仓成本会改变 entry fill，从而改变策略参考触发价；平仓成本仍只影响触发后的成交价和净盈亏。
+- 这里的 `stop_trigger_mid` 是产品内的策略参考价，不是交易所实际 stop trigger 的通用定义。真实系统可能按 last / bid / ask / mark / index 触发，本项目不模拟这些规则。
+- 不推断 OHLC bar 内路径、不保证实际市场成交。
+
+## 7. 数据结构与接口契约
+
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; .venv/bin/python -B -m pytest -s -q -p no:cacheprovider tests/oracle tests/unit/test_{fees,ledger,prices,rounding,sensitivity,stops,validation,fla_full}.py 2>&1|tail -8; sed -n '137,151p' src/frictionledger/validation.py; sed -n '129,147p' src/frictionledger/core/fees.py; grep -n 'def ' src/frictionledger/core/stops.py; git diff c6fddd8..ccff16a -- src/frictionledger/cli.py" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 6091ms:
+..................................................................................................................................................................................................................................................................
+258 passed in 5.15s
+        # surrounding whitespace, so the parser does too. The grammar
+        # bounds the exponent literal to at most 3 digits, so Decimal
+        # construction can never be handed an absurd exponent (F12);
+        # the numeric bounds below reject out-of-range values.
+        if not _DECIMAL_RE.match(value):
+            raise InvalidInputError(field, f"not a decimal string: {value!r}")
+        try:
+            parsed = Decimal(value)
+        except InvalidOperation:
+            raise InvalidInputError(field, f"not a decimal string: {value!r}") from None
+        return bounds(parsed, field)
+    raise InvalidInputError(field, f"expected a decimal string, got {type(value).__name__}")
+
+
+def parse_decimal(value: object, field: str) -> Decimal:
+    currency_decimals: int,
+) -> Decimal:
+    """Per-leg commission: ``round_currency(max(minimum, raw_fee))`` (§6.4).
+
+    ``quantity``, ``multiplier`` and ``fill_price`` describe the leg being
+    charged; the caller (``ledger.calculate_trade``) invokes this once for
+    the entry schedule and once for the exit schedule, so each side pays
+    its own fixed fee and its own minimum.
+    """
+    _check_schedule(schedule)
+    if quantity <= 0:
+        raise InvalidInputError("quantity", "quantity q must be > 0 (§6.1)")
+    if multiplier <= 0:
+        raise InvalidInputError("multiplier", "multiplier M must be > 0 (§6.1)")
+    if fill_price <= 0:
+        raise InvalidInputError("fill_price", "fill price must be > 0 (§6.2)")
+    # When the caller (ledger/stops) already runs at the trade-graph
+    # precision, the ambient precision covers this fee graph and no
+    # nested context is opened (FIX-T011-8).
+66:def _check_rule(rule: StopRule) -> None:
+75:def calculate_stop(
+diff --git a/src/frictionledger/cli.py b/src/frictionledger/cli.py
+index 8d8f10a..24c6661 100644
+--- a/src/frictionledger/cli.py
++++ b/src/frictionledger/cli.py
+@@ -11,7 +11,10 @@ field-level ``INVALID_INPUT: <field>: <reason>`` message on stderr (argparse
+ usage errors also exit 2). A ``decimal.DecimalException`` escaping the
+ calculation (e.g. ``InvalidOperation``) is likewise converted to a
+ structured ``INVALID_INPUT`` line with exit 2, never a traceback
+-(FIX-T011-1 / F04). Validation and calculation live in
++(FIX-T011-1 / F04). Any other internal failure (``RuntimeError`` from a
++core invariant guard, ``ArithmeticError``, serialization ``ValueError``)
++is converted to a structured ``INTERNAL_ERROR`` line with exit 2, never
++a traceback (FIX-T011-6). Validation and calculation live in
+ ``validation.py`` / ``core``; this module only wires files to them through
+ ``io.json_io`` / ``io.csv_export``.
+ """
+@@ -146,6 +149,13 @@ def main(argv: list[str] | None = None) -> int:
+     except OSError as exc:
+         print(f"ERROR: {exc}", file=sys.stderr)
+         return 2
++    except (RuntimeError, ArithmeticError, ValueError) as exc:
++        # Internal-failure fallback (FIX-T011-6): a core invariant
++        # guard or serialization bound must reach the user as one
++        # structured line with a non-zero exit, never a traceback.
++        # InvalidInputError (a ValueError) is handled above.
++        print(f"INTERNAL_ERROR: calculation: {exc}", file=sys.stderr)
++        return 2
+     parser.error(f"unknown command {args.command!r}")
+     return 2
+ 
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; PYTHONPATH=src .venv/bin/python -B - <<'PY'
+import runpy
+globals().update(runpy.run_path('tests/unit/test_fix_t011_6789.py'))
+from unittest.mock import patch
+def case(q='1e40',m='1e40',x='2e40',s='0',l='0'):
+ return fla(quantity=q,multiplier=q,entry=dict(mid_price=m,spread_bps=s,slippage_bps=l),exit=dict(mid_price=x,spread_bps=s,slippage_bps=l),commission_entry=_comm('0.01'),commission_exit=_comm())
+import inspect, itertools, decimal
+from frictionledger.core import ledger
+from dataclasses import replace
+ok=0
+for side,anchor,tick,sp,leg in itertools.product(['LONG','SHORT'],['ENTRY_FILL','ENTRY_MID'],['0','1','50','100'],['20000','19999.999999999999999999999999999999999999999999999','0'],['entry','exit']):
+ c=fla(side=side,stop=dict(loss_pct='0.5',anchor=anchor),tick_size=tick)
+ c[leg].update(spread_bps=sp,slippage_bps='0')
+ try:t=parse_trade(c)
+ except InvalidInputError:continue
+ assert _fraction_reference_accepts(t);calculate_trade(t);ok+=1
+print(ok)
+for s in ['1e-99','1.'+'0'*49+'e-100','1.5e-98']:
+ v=ui.percent_to_fraction_str(s);print(s,D(v).as_tuple().exponent)
+try: 
+ with patch.object(cli,'load_trade_json',return_value=parse_trade(fla())),patch.object(cli,'calculate_batch',side_effect=RuntimeError('probe')):print(cli.main(['calculate','/tmp/in']))
+except Exception as e: print(e)
+for f in list(Path('examples').glob('*.json'))+list(Path('tests/golden').rglob('*.json')):
+ assert not re.search(r'\"-?\\d+(?:\\.\\d+)?[Ee][+-]?0\\d+\"',f.read_text())
+print('no padded')
+t=parse_trade(case('3','3','4'))
+for p in [6,28,500]:
+ with decimal.localcontext() as ctx:
+  ctx.prec=p;ctx.clear_flags();r=calculate_trade(t);print(p,ctx.prec,r.net_pnl,len(r.friction_bps.as_tuple().digits),[x.__name__ for x,y in ctx.flags.items() if y])
+print('sample count',len(_LEXICAL_SAMPLES))
+print(inspect.getsource(json_io.load_report_json))
+PY" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 1350ms:
+INTERNAL_ERROR: calculation: probe
+51
+1e-99 -101
+1.0000000000000000000000000000000000000000000000000e-100 -102
+1.5e-98 -101
+2
+no padded
+6 6 8.99 50 ['Inexact', 'Rounded']
+28 28 8.99 50 ['Inexact', 'Rounded']
+500 500 8.99 500 ['Inexact', 'Rounded']
+sample count 27
+def load_report_json(path: str | Path) -> BatchReport:
+    """Load a ``frictionledger.report/v1`` document written by export.
+
+    The 2 MiB cap guards trade/batch *inputs* (§9.3); a 10,000-trade report
+    may legitimately be larger, so report loading is uncapped.
+    """
+    return parse_report(read_json_document(path, max_bytes=None))
+
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; PYTHONPATH=src .venv/bin/python -B - <<'PY'
+import runpy
+globals().update(runpy.run_path('tests/unit/test_fix_t011_6789.py'))
+from unittest.mock import patch
+import hashlib,collections
+idx=Path('release/REVIEW_INDEX.md').read_text();cov=collections.defaultdict(list)
+for p in Path('release').glob('REVIEW_PACK*'):
+ for f,a,b,h in re.findall(r'## FILE: (.*?) LINES (\\d+)-(\\d+) FILE_SHA256 (\\w+)',p.read_text()):
+  assert h in idx
+  cov[f]+=list(range(int(a),int(b)+1))
+print(sum(map(len,cov.values())),[f for f in cov if sorted(cov[f])"'!=list(range(1,len(Path(f).read_text().splitlines())+1))])
+print([f for f in cov if f.endswith('"'.py')])
+for f in Path('examples/schema').glob('*.json'):
+ print(f,next(i for i,l in enumerate(f.read_text().splitlines(),1) if 'pattern' in l))
+for a in ['1.'+'2'*49+'e-100','1.'+'2'*49+'e-98']:
+ v=ui.percent_to_fraction_str(a);print(D(v).as_tuple().exponent)
+ try:parse_trade(fla(stop=dict(loss_pct=v,anchor='ENTRY_MID')));print('accepted')
+ except Exception as e:print(e)
+
+PY" in /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+ succeeded in 772ms:
+17862 []
+['app.py', 'scripts/benchmark_10k.py', 'scripts/build_review_packs.py', 'scripts/capture_screenshots.py', 'scripts/gen_golden.py', 'scripts/hash_stability.py', 'scripts/offline_probe.py', 'scripts/run_mutations.py', 'scripts/run_parity.py', 'scripts/verify_release.py', 'scripts/verify_review_coverage.py', 'src/frictionledger/__init__.py', 'src/frictionledger/__main__.py', 'src/frictionledger/cli.py', 'src/frictionledger/core/__init__.py', 'src/frictionledger/core/fees.py', 'src/frictionledger/core/ledger.py', 'src/frictionledger/core/prices.py', 'src/frictionledger/core/rounding.py', 'src/frictionledger/core/sensitivity.py', 'src/frictionledger/core/stops.py', 'src/frictionledger/io/__init__.py', 'src/frictionledger/io/csv_export.py', 'src/frictionledger/io/json_io.py', 'src/frictionledger/models.py', 'src/frictionledger/validation.py', 'tests/integration/test_batch_pipeline_e2e.py', 'tests/integration/test_cli_subprocess_e2e.py', 'tests/integration/test_fr_coverage_e2e.py', 'tests/integration/test_hash_stability_e2e.py', 'tests/integration/test_offline_guard_e2e.py', 'tests/integration/test_ui_flow_e2e.py', 'tests/oracle/casegen.py', 'tests/oracle/fraction_oracle.py', 'tests/oracle/parity_lib.py', 'tests/oracle/test_parity.py', 'tests/test_smoke.py', 'tests/unit/test_charts.py', 'tests/unit/test_cli.py', 'tests/unit/test_fees.py', 'tests/unit/test_fix_t011_235.py', 'tests/unit/test_fix_t011_6789.py', 'tests/unit/test_fla_full.py', 'tests/unit/test_io.py', 'tests/unit/test_ledger.py', 'tests/unit/test_precision.py', 'tests/unit/test_prices.py', 'tests/unit/test_rounding.py', 'tests/unit/test_sensitivity.py', 'tests/unit/test_stops.py', 'tests/unit/test_ui_helpers.py', 'tests/unit/test_validation.py', 'ui/__init__.py', 'ui/charts.py', 'ui/components.py']
+examples/schema/trade.schema.json 40
+examples/schema/batch.schema.json 64
+examples/schema/report.schema.json 33
+-151
+INVALID_INPUT: stop.loss_pct: decimal adjusted exponent -102 exceeds ±100 (§7.2 numeric bounds)
+-149
+accepted
+
+codex
+VERDICT: P0=0 P1=0 P2=1 P3=2
+
+### F01 CLOSED
+
+**Evidence:** `src/frictionledger/core/prices.py:75–395` propagates intermediate magnitude and decimal-place bounds through the calculation graph. `core/ledger.py:135–236` uses the resulting precision. `cli.py:152–158` converts internal arithmetic failures into structured errors.
+
+**Local behavioral test:** Ran the exact `1e40 × 1e40` reproduction through the core and CLI, supplying the JSON input through mocked `Path.read_bytes`. Observed:
+
+- Gross = `1e120`
+- Friction = `0.01`
+- Net = `1e120 − 0.01`, exact against Fraction
+- CLI exit = `0`, no traceback
+
+An injected RuntimeError produced `INTERNAL_ERROR: calculation: probe`, exit `2`.
+
+### R01 CLOSED
+
+**Evidence:** `core/prices.py:371–395` includes all eight friction components in precision propagation. `core/ledger.py:181–236` sums the components and independently remeasures reconciliation.
+
+**Local behavioral test:** Ran `test_fix6_r01_reproduction_input_reconciles` with both mids, multiplier and quantity equal to `1e40`, spread 20, slippage 5, and entry fixed fee `0.01`.
+
+Observed exact Fraction equality to `3 × 10^117 + 1/100`. The entry commission remained `0.01`, and the component reconciliation passed.
+
+The independent guard has a residual limitation described in S01.
+
+### R02 CLOSED
+
+**Evidence:** `ui/components.py:101–132` changes the Decimal tuple exponent directly, avoiding division or multiplication at ambient precision.
+
+**Local behavioral test:** Ran `test_fix7_ui_stop_matches_direct_core` using `1.00000000000000000000000000001` percent.
+
+- Fraction = `0.0100000000000000000000000000001`
+- UI and direct-core triggers matched exactly.
+- Both exit fills = `98`
+- Both stop net P&L values matched exactly.
+
+Additional 50-significant-digit percentage and state round-trip probes passed.
+
+### R03 CLOSED
+
+**Evidence:** `scripts/benchmark_10k.py` retains the frozen 10,000-trade workload, three calculation runs, conservation assertions, checksum comparison and three-second median threshold.
+
+**Local behavioral test:** Executed the official benchmark's `main()` using `.venv/bin/python`, suppressing evidence-file writes and instrumenting calculation process CPU time.
+
+| Run | Wall time | Process CPU |
+|---|---:|---:|
+| 1 | 2.1903 s | 1.5159 s |
+| 2 | 1.6168 s | 1.2296 s |
+| 3 | 2.3965 s | 1.3516 s |
+| **Median** | **2.1903 s** | **1.3516 s** |
+
+- Before load average = `5.61, 4.17, 3.74`
+- After load average = `5.76, 4.25, 3.77`
+- Four logical CPUs, AMD EPYC 9D25, Python 3.12.3
+- Checksums identical across all runs.
+- Conservation checked for 10,000 rows per run.
+
+**V09 PASS.** The measured wall-clock median is 0.8097 seconds below the threshold despite shared-machine load.
+
+### F09 CLOSED
+
+**Evidence:** `validation.py:51,136–146` implements whole-string lexical validation. Identical schema patterns appear in `trade.schema.json:40`, `batch.schema.json:64` and `report.schema.json:33`.
+
+**Local behavioral test:** Ran the 27-sample lexical regression set against the parser and patterns extracted from the actual schema JSON. Also exercised `parse_trade` through its quantity field.
+
+| Input | Parser lexical check | Schema |
+|---|---|---|
+| `"10"` | Accept | Accept |
+| `" 10 "` | Reject | Reject |
+| `"10\n"` | Reject | Reject |
+| `"1e0001"` | Reject | Reject |
+| `"1e001"` | Reject | Reject |
+| `"1e0"` | Accept | Accept |
+| `"1E+10"` | Accept | Accept |
+| `"007"` | Accept | Accept |
+| `".5"` | Reject | Reject |
+| `"10."` | Reject | Reject |
+
+All 27 lexical comparisons agreed. The quantity-level test additionally rejected `"-0"` under the positive-quantity requirement, as expected.
+
+No padded exponent literals were found in the scanned examples or Golden JSON files.
+
+### F13 CLOSED
+
+**Evidence:** `io/json_io.py:288–338` prepares all temporary files, rejects duplicate destinations, backs up existing targets, installs new files and attempts rollback following failure.
+
+**Local behavioral test:** Exercised the actual `atomic_write_many` control flow with an in-memory filesystem and mocked `os.replace`, injecting failure during the second installation.
+
+| Initial state | Observed after failure |
+|---|---|
+| Both targets absent | Neither target present, no leftovers |
+| Both targets existing | Both original contents restored, no leftovers |
+| Second backup fails | Both original contents retained |
+| Duplicate target | Rejected before installation |
+| Successful cross-directory pair | Both new contents installed |
+
+The original single-rename-failure reproduction is closed. Additional failure combinations are recorded in S02 and S03.
+
+The execution sandbox denied writable temporary directories, and the escalation request failed. These tests therefore establish transaction control-flow behavior using simulated filesystem operations. Physical filesystem rename behavior remains unverified.
+
+---
+
+### FINDING S01 [P2] Reconciliation guard can miss cross-scale loss under insufficient precision
+
+**Anchor:** BOOK §6.3, §6.5, §11 V03; PLAN §5.3.
+
+**Location:** `src/frictionledger/core/ledger.py:216–236,345–375`; `core/stops.py:174–190`.
+
+**Evidence:** The trade reconciliation guard increases calculation precision by a fixed 60 digits. The batch guard derives its precision from the already-computed gross, friction and net values. Neither independently establishes the required span from all original booked components.
+
+A sufficiently large cross-scale loss can consequently survive both guards.
+
+**Local behavioral test:** Injected a simulated precision-sizing regression by patching `ledger.trade_required_precision` to return `28`. Used the R01 shape at two scales.
+
+| Scale | Expected guard behavior | Observed |
+|---|---|---|
+| `1e15` | Reject lost cent | RuntimeError, correctly rejected |
+| `1e40` | Reject lost cent | Accepted and reported verified |
+
+At `1e40`, the resulting friction was `3.000000000000000000000000000E+117`, losing `0.01`. The batch summary still asserted exact component reconciliation.
+
+The unmodified precision implementation passed this same reproduction.
+
+**Impact:** A future precision-sizing regression could escape runtime detection and produce a misleading validation summary. This is a guard weakness without a demonstrated incorrect result on the current unmodified calculation path.
+
+**Fix task:** Derive independent reconciliation precision from the booked components and gross/net operands, including the batch remeasurement. Add a forced-underprecision regression covering the `1e40` case.
+
+### FINDING S02 [P3] Rollback restoration failures are silently discarded
+
+**Anchor:** BOOK §7.2, §11 V13; F13 export consistency requirement.
+
+**Location:** `src/frictionledger/io/json_io.py:312–333`.
+
+**Evidence:** Restoration calls catch `OSError` and discard the exception. The original installation exception is then propagated without identifying any unsuccessful restoration.
+
+**Local behavioral test:** Started with two existing targets containing `A` and `B`. Injected failure on the second installation followed by failure restoring the second backup.
+
+Observed filesystem state:
+
+```text
+/tmp/x/a       A
+/tmp/y/b.bak   B
+/tmp/y/b       missing
+```
+
+The caller received only the original installation failure.
+
+**Impact:** A secondary filesystem failure can leave an export destination missing while its original contents survive under an undisclosed backup name. Recovery becomes unnecessarily difficult.
+
+**Fix task:** Collect restoration exceptions and report affected targets and retained backup paths alongside the original failure.
+
+### FINDING S03 [P3] Successful export can silently retain stale backups
+
+**Anchor:** BOOK §7.2, §11 V13; F13 cleanup requirement.
+
+**Location:** `src/frictionledger/io/json_io.py:334–338`.
+
+**Evidence:** Backup removal after successful installation catches and ignores every `OSError`.
+
+**Local behavioral test:** Injected an unlink failure for the second backup after both installations completed.
+
+Observed:
+
+```text
+/tmp/x/a       newA
+/tmp/y/b       newB
+/tmp/y/b.bak   B
+```
+
+`atomic_write_many` returned successfully without reporting the retained backup.
+
+**Impact:** Old exported trading data can remain on disk without notification. Both current exports contain the correct generation.
+
+**Fix task:** Surface cleanup failures through an actionable warning or structured result while preserving the successfully installed outputs.
+
+---
+
+## CHECKED AND CLEAN
+
+### 1. Graph precision propagation
+
+`core/prices.py:75–395`, `core/fees.py:55–156`, `core/rounding.py:41–65`, `core/sensitivity.py:174–224,281–300`.
+
+Reviewed carry propagation, multiplication, halving, division by 10,000, tick multiples, fee minimum selection, quantization, zero handling, stop anchors and friction-bps precision.
+
+Additional local probes included:
+
+| Shape | Required precision | Oracle discrepancies |
+|---|---:|---:|
+| `1e100` quantities and mids, micro spread | 380 | 0 |
+| `1e-100` quantities and micro mids | 372 | 0 |
+| 50-digit coefficients, adjusted exponent 100 | 923 | 0 |
+| `1e-100` quantities and mids, zero price costs | 363 | 0 |
+
+All four cases passed independent Fraction comparisons, component reconciliation, sensitivity-cell comparisons and report serialization/read-back. Minimum commission `1.005` rounded to `1.01`.
+
+Three tested friction-bps quotients were exact. The remaining quotient satisfied the absolute `1e-12` tolerance.
+
+A 10,000-row batch containing 2,500 repetitions of each extreme case matched independently calculated Fraction totals for gross, friction and net.
+
+No current production-path monetary defect demonstrated.
+
+### 2. Conservation and reconciliation guards
+
+`core/ledger.py:207–236,345–375`; `core/stops.py:174–190`.
+
+Confirmed separate reconciliation arithmetic, reverse component summation and batch total conservation measurement.
+
+The forced-precision probe established that these checks can detect some calculation errors. S01 documents their remaining coverage limitation.
+
+### 3. Validation identity cache
+
+`validation.py:392–443`.
+
+Passed both supplied identity-cache regressions:
+
+- A `dataclasses.replace` trade with an invalid exit formation was revalidated and rejected.
+- Numerically equal `1.5E-100` and the 60-coefficient-digit representation with exponent `-159` received different validation outcomes as required.
+
+A deliberate `object.__setattr__` mutation of an already-validated frozen trade to quantity `-1` bypassed revalidation. This requires explicitly breaking the immutable-object contract. I classify it as an API caveat outside normal supported usage, with no additional release finding.
+
+### 4. Integer-pair fill validation
+
+`validation.py:319–390,462–503`; `core/rounding.py:41–65`.
+
+The supplied deterministic 400-case comparison against Fraction passed.
+
+An additional 96-case combination probe covered LONG/SHORT, both stop anchors, ticks `0`, `1`, `50`, `100`, zero spread, adverse exactly one and a 50-digit near-boundary spread. All 51 accepted combinations passed Fraction acceptance and completed calculation.
+
+No parse-accept/calculate-fail divergence observed.
+
+### 5. Lexical grammar and writer compatibility
+
+`validation.py:51,136–169`; `io/json_io.py:66–94`.
+
+The parser/schema comparisons passed. Decimal serialization uses normalized fixed-point strings and removes insignificant fractional zeros.
+
+All four extreme reports serialized and parsed back to their original ledger values. No incompatibility was reproduced in examples or Goldens.
+
+### 6. UI exponent shifting
+
+`ui/components.py:101–165,172–217`.
+
+The original R02 reproduction and 50-digit percent conversion passed.
+
+A 50-digit percentage with adjusted exponent `-100` produced an exact fraction with stored exponent `-151`. Core validation rejected the result because its adjusted exponent was `-102`, outside the numeric contract. A corresponding adjusted-exponent `-98` percentage produced an accepted fraction with exponent `-149`.
+
+Valid trade-to-state-to-trade round trips preserved equality.
+
+### 7. Rename transaction
+
+`io/json_io.py:258–338`.
+
+Verified simulated backup failure, second installation failure, duplicate destinations, cross-directory operation and successful cleanup.
+
+S02 and S03 cover secondary failures. Unique backup names use `mkstemp`, although the subsequent unlink releases the reservation before replacement. Actual collision behavior and physical filesystem operations were not independently exercised.
+
+### 8. Performance-related correctness
+
+`core/prices.py:75–96,398–405,524–555`; `core/fees.py:104–156`; `core/rounding.py:41–65`.
+
+Value-based bound caching normalizes insignificant trailing zeros. Representation-sensitive input validation is separately keyed by identity.
+
+Ambient precision probes at 6, 28 and 500 retained the same monetary net of `8.99` and restored the original precision. Nonterminating friction-bps output retained more digits under the 500-digit context, consistent with the existing never-narrow precision behavior.
+
+The new context helper leaves Decimal `Inexact` and `Rounded` flags set in the caller's context. This is observable to programmatic consumers. No resulting monetary discrepancy was demonstrated.
+
+### Additional regression evidence
+
+| Test group | Result |
+|---|---:|
+| FIX-T011-6 through FIX-T011-9 regression tests excluding filesystem-dependent tests | 116 passed |
+| Fraction Oracle and selected fees, ledger, prices, rounding, sensitivity, stops, validation and FL-A suites | 258 passed |
+| **Total automated tests executed successfully** | **374 passed** |
+
+Five tests from the fix-specific module were deselected because they require writable temporary directories. Equivalent core CLI and transaction scenarios were exercised with the local mocks described above.
+
+## COVERAGE
+
+- **Candidate confirmed:** `ccff16a6564ddf997aed00b4199179c3b630ca3e`.
+- **Previous review:** Loaded `evidence/review/REVIEW_REPORT_REREVIEW.md`.
+- **Frozen specifications:** Loaded `PROJECT_BOOK.md` and `IMPLEMENTATION_PLAN.md`, with focused inspection of BOOK §§6–7 and §11 and PLAN §5.3.
+- **Review packs:** Programmatically read all 20 packs, `REVIEW_PACK_01.md` through `REVIEW_PACK_20.md`. Verified their embedded source lines against the working files, SHA-256 values against the inventory, and complete line coverage across all 74 inventory files, totaling 17,862 lines.
+- **Fix diff:** Loaded and enumerated the complete `git diff c6fddd8..ccff16a`, covering all 17 changed files. Performed focused source inspection of the calculation graph, validation, transaction, UI conversion, CLI, benchmark, schemas and regression tests.
+
+**Coverage qualification:** The complete pack and diff processing included automated content and integrity checks. I did not manually inspect every individual line of every pack. Physical filesystem transaction tests, browser gates V10–V11 and the complete release verifier V14 were not rerun. The read-only sandbox prevented writable `/tmp` fixtures, and the approval request failed. No repository files were modified by this review.
+
+**Release assessment:** All six historical reproductions are closed under the exercised conditions. No open P0 or P1 defect was demonstrated. The remaining work comprises one P2 guard-strengthening task and two P3 export robustness tasks.
+tokens used
+45,254

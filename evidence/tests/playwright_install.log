@@ -1,0 +1,66 @@
+Collecting playwright
+  Using cached playwright-1.66.0-py3-none-manylinux1_x86_64.whl.metadata (3.9 kB)
+Collecting kaleido
+  Downloading kaleido-1.5.2-py3-none-any.whl.metadata (7.5 kB)
+Collecting greenlet<4.0.0,>=3.1.1 (from playwright)
+  Using cached greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting choreographer>=1.4.0 (from kaleido)
+  Downloading choreographer-1.4.0-py3-none-any.whl.metadata (5.5 kB)
+Collecting logistro>=1.0.8 (from kaleido)
+  Downloading logistro-2.0.1-py3-none-any.whl.metadata (3.9 kB)
+Requirement already satisfied: packaging in ./.venv/lib/python3.12/site-packages (from kaleido) (26.4)
+Collecting platformdirs>=4.3.6 (from choreographer>=1.4.0->kaleido)
+  Downloading platformdirs-4.15.0-py3-none-any.whl.metadata (5.7 kB)
+Collecting simplejson>=3.19.3 (from choreographer>=1.4.0->kaleido)
+  Downloading simplejson-4.3.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.8 kB)
+Using cached playwright-1.66.0-py3-none-manylinux1_x86_64.whl (54.5 MB)
+Using cached greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (621 kB)
+Downloading kaleido-1.5.2-py3-none-any.whl (56 kB)
+Downloading choreographer-1.4.0-py3-none-any.whl (57 kB)
+Downloading logistro-2.0.1-py3-none-any.whl (8.6 kB)
+Downloading platformdirs-4.15.0-py3-none-any.whl (94 kB)
+Downloading simplejson-4.3.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (213 kB)
+Installing collected packages: simplejson, platformdirs, logistro, greenlet, playwright, choreographer, kaleido
+
+Successfully installed choreographer-1.4.0 greenlet-3.5.6 kaleido-1.5.2 logistro-2.0.1 platformdirs-4.15.0 playwright-1.66.0 simplejson-4.3.0
+pip exit 0
+Downloading Chrome for Testing 160.0.8195.19 (playwright chromium v1259) from https://cdn.playwright.dev/builds/cft/160.0.8195.19/linux64/chrome-linux64.zip
+|                                                                                |   0% of 206.2 MiB
+|■■■■■■■■                                                                        |  10% of 206.2 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 206.2 MiB
+Chrome for Testing 160.0.8195.19 (playwright chromium v1259) downloaded to /home/hatch/workspace/tmp-cache/ms-playwright/chromium-1259
+Downloading FFmpeg (playwright ffmpeg v1013) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-linux.zip
+|                                                                                |   0% of 2.2 MiB
+|■■■■■■■■                                                                        |  10% of 2.2 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.2 MiB
+FFmpeg (playwright ffmpeg v1013) downloaded to /home/hatch/workspace/tmp-cache/ms-playwright/ffmpeg-1013
+Downloading Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) from https://cdn.playwright.dev/builds/cft/160.0.8195.19/linux64/chrome-headless-shell-linux64.zip
+|                                                                                |   0% of 131.1 MiB
+|■■■■■■■■                                                                        |  10% of 131.1 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 131.1 MiB
+Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) downloaded to /home/hatch/workspace/tmp-cache/ms-playwright/chromium_headless_shell-1259
+browser exit 0

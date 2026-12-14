@@ -1,0 +1,43 @@
+PASS F01 conservation exact: gross-net=1008645571981580295626695955686041169/2000000000000000000000000000000000000 friction=0.5043227859907901478133479778430205845
+PASS F01 summary verified wording: calculation_version=frictionledger.calc/v1; 1 trade(s) calculated; per-trade conservation gross_pnl - net_pnl 
+PASS F02 fill 100.01: fill=100.01 cost=0.09999999999999999999999990
+PASS F02 cost ~0.1 exact: 0.09999999999999999999999990
+PASS F03 fee 0.00 below half: fee=0.00
+PASS F03 fee 0.01 at half (control): fee=0.01
+PASS F04 1e60 calculates + conserves: friction=50000000000000000000000000000000000000000000000000000000004.00
+PASS F04 1e26 fixed fee: fee=100000000000000000000000000.00
+PASS F04 CLI 1e60 exit 0 no traceback: rc=0 err=
+PASS F05 parse rejects tick=101: INVALID_INPUT: exit: tick rounding would drive the fill price non-positive (§6.2)
+PASS F05 CLI validate nonzero: rc=2 out= err=INVALID_INPUT: exit: tick rounding would drive the fill price non-positive (§6.2)
+
+PASS F06 selected anchor intact via helper: anchor=2 trigger=1.0 exit_fill=1 helper=({<StopAnchor.ENTRY_FILL: 'ENTRY_FILL'>: StopLedger(anchor=<StopAnchor.ENTRY_FILL: 'ENTRY_FILL'>, anchor_price=Decimal('2'), stop_trigger_mid=Decimal('1.0'), exit_fill_price=Decimal('1'), exit_spread_
+PASS F07 BUY a=1 fill 200: fill=200
+PASS F07 SELL a=1 rejected: INVALID_INPUT: exit: spread+slippage would drive the fill price non-positive (§6.2)
+PASS F08 core 10001 rejected: INVALID_INPUT: trades: batch exceeds the 10000-trade limit (§7.2)
+PASS F08 core 10000 accepted: count=10000
+PASS F09 int quantity rejected: INVALID_INPUT: quantity: JSON number is not an authoritative numeric value; use a decimal string
+PASS F09 stop=null rejected: INVALID_INPUT: stop: expected an object, got NoneType
+PASS F10 clean Golden exact match: errors=[]
+PASS F10 1e-13 corruption detected: errors=['entry_fill: main=100.1500 expected=100.1500000000001 diff=-0.0000000000001 (exact match required)']
+PASS F11 row has calculation_version: keys=['trade_id', 'spread_convention', 'calculation_version', 'gross_pnl', 'total_friction', 'net_pnl', 'friction_bps', 'entry_ledger', 'exit_ledger']
+PASS F11 schema requires version: schema mentions calculation_version
+PASS F12 1e999999999 rejected fast: INVALID_INPUT: entry.mid_price: not a decimal string: '1e999999999' [0.000s]
+PASS F12 1e100000 rejected fast: INVALID_INPUT: entry.mid_price: not a decimal string: '1e100000' [0.000s]
+PASS F12 1e101 rejected fast: INVALID_INPUT: entry.mid_price: decimal adjusted exponent 101 exceeds ±100 (§7.2 numeric bounds) [0.000s]
+PASS F12 51sig rejected fast: INVALID_INPUT: entry.mid_price: decimal value exceeds 50 significant digits (§7.2 numeric bounds) [0.000s]
+PASS F12 0E-999999999 rejected fast: INVALID_INPUT: entry.mid_price: not a decimal string: '0E-999999999' [0.000s]
+PASS F12 1e100 accepted, report bounded: bytes=2332
+PASS F13 failed dual export leaves no csv: csv_exists=False err=output target is a directory: /tmp/tmp47g2dozl/out.json
+PASS F13 normal dual export writes both: 
+PASS F14 exit rounding_cost unsigned zero: rc=Decimal('0') signed=False
+PASS A1 bounds-extreme conservation: friction digits=151
+PASS A2 mixed-magnitude totals conservation: totals gross=0E-100 net=-500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030 friction=500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030 rows_ok=True
+PASS A3 friction_bps within 1e-12 of exact: err=2.838e-243 bps=90.4050554879064679401484251065442331715161910595056582447691243252902382503885581537939937860527733253844447173092817432411514314149030785616152870519693815621011269389668354866907280851763856072766106796437669628778515568530333592459451576057
+PASS A4 parse=>calculate agreement (42 combos): disagreements=[]
+PASS A5 tick 1e-100 @ mid 1e100: fill=10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 [0.00s]
+PASS A6 1e100 report roundtrip: bytes=2625
+PASS A7 qty -0 rejected: INVALID_INPUT: quantity: quantity q must be > 0 (§6.1)
+PASS A7 mid -0 rejected: INVALID_INPUT: entry.mid_price: mid price must be > 0 (§6.1)
+PASS A8 BUY a=2 + stop calculates: anchor=300 trigger=150.0
+
+TOTAL 40 checks, PASS 40, FAIL 0: []

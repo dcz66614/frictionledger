@@ -1,0 +1,14 @@
+=== S01: forced underprecision (trade_required_precision -> 28) ===
+k=15: RuntimeError (guard caught it): internal error: component sum != total_friction violated (§6.3/§6.5)
+k=40: accepted; friction=3.000000000000000000000000000E+117; exact component sum differs: True (diff=1/100); summary claims verified: True
+
+=== S01 counterfactual: guard span derived from components directly ===
+component-derived span=132; sum==friction at that span: False (False means an independent-span guard would catch it)
+
+=== S02: rollback restoration failure is silent (real fs) ===
+caller saw: injected install failure
+a=OLD-A b=MISSING dir=['a.json', 'b.csv.u0hsh12l.bak']
+
+=== S03: backup cleanup failure is silent (real fs) ===
+returned successfully (no warning surfaced)
+a=NEW-A b=NEW-B dir=['a.json', 'b.csv', 'b.csv.63rglpd0.bak']

@@ -1,0 +1,66 @@
+{
+  "checks": [
+    {
+      "name": "spec_files_exist",
+      "passed": true,
+      "detail": "all 4 specification files present"
+    },
+    {
+      "name": "spec_hashes_match_sha256sums",
+      "passed": true,
+      "detail": "4/4 match (SHA256SUMS at 00_specification/SHA256SUMS.txt)"
+    },
+    {
+      "name": "pyproject_declares_dependencies",
+      "passed": true,
+      "detail": "streamlit/plotly/pytest declared"
+    },
+    {
+      "name": "requirements_lock_pins",
+      "passed": true,
+      "detail": "streamlit/plotly/pytest pinned"
+    },
+    {
+      "name": "core_no_float_calls",
+      "passed": true,
+      "detail": "zero float( calls under src/"
+    },
+    {
+      "name": "no_network_imports",
+      "passed": true,
+      "detail": "zero network imports / URL literals in src/, ui/, app.py"
+    },
+    {
+      "name": "examples_validate",
+      "passed": true,
+      "detail": "FL-A/B/C/D-stop parse; batch-100 loads 100 trades"
+    },
+    {
+      "name": "golden_eight_fixtures",
+      "passed": true,
+      "detail": "FL-A..FL-H present with input/expected"
+    },
+    {
+      "name": "schemas_present",
+      "passed": true,
+      "detail": "trade/batch/report schemas parse"
+    },
+    {
+      "name": "required_structure",
+      "passed": true,
+      "detail": "15 paths + 6 integration test files"
+    },
+    {
+      "name": "sources_compile",
+      "passed": true,
+      "detail": "19 files compile"
+    },
+    {
+      "name": "export_roundtrip_smoke",
+      "passed": true,
+      "detail": "FL-A report round-trips; net_pnl=-4"
+    }
+  ],
+  "passed": 12,
+  "total": 12
+}

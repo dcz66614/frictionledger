@@ -1,0 +1,29 @@
+$ python -m frictionledger validate examples/FL-A.json
+OK FL-A
+exit=0
+$ python -m frictionledger validate examples/batch-100.json
+OK batch trades=100
+exit=0
+$ python -m frictionledger calculate examples/FL-A.json --out evidence/tests/cli_out/FL-A.report.json
+trade_id=FL-A spread_convention=QUOTE_WIDTH
+calculation_version=frictionledger.calc/v1 schema=frictionledger.report/v1
+gross_pnl=0 total_friction=4 net_pnl=-4 friction_bps=40
+report=evidence/tests/cli_out/FL-A.report.json
+exit=0
+$ python -m frictionledger calculate examples/FL-D-stop.json
+trade_id=FL-D-stop spread_convention=QUOTE_WIDTH
+calculation_version=frictionledger.calc/v1 schema=frictionledger.report/v1
+gross_pnl=0 total_friction=4 net_pnl=-4 friction_bps=40
+stop_anchor=ENTRY_MID stop_trigger_mid=99 exit_fill_price=98.8515 net_pnl_at_stop=-13.975
+exit=0
+$ python -m frictionledger batch examples/batch-100.json --csv evidence/tests/cli_out/ledger.csv --json evidence/tests/cli_out/report.json
+trades=100
+calculation_version=frictionledger.calc/v1 schema=frictionledger.report/v1
+gross_pnl=-2067.44 total_friction=4972.049215 net_pnl=-7039.489215
+csv=evidence/tests/cli_out/ledger.csv
+json=evidence/tests/cli_out/report.json
+exit=0
+201 evidence/tests/cli_out/ledger.csv
+8a99b47e2251e8660c8b47a2f77f303be37117e110d53c3e2d6ebead2cc4fb74  evidence/tests/cli_out/FL-A.report.json
+cfa253503663130e083c16e39ac51fb9f163c06df04ea1cb5738a56524a6d816  evidence/tests/cli_out/ledger.csv
+7af8c67f0159bc111e64b5d36e1d472b4452f37293736f8d0e5116ac0b08a7a7  evidence/tests/cli_out/report.json

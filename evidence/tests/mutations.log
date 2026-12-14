@@ -1,0 +1,26 @@
+seed=20261129 generated_cases=1000 golden_cases=7
+M1_quote_width_no_half [QUOTE_WIDTH: /2 deleted]: KILLED
+  golden witness: FL-A: entry.spread_per_fill_bps: oracle=20 main=10 diff=10
+  generated witness: RND-00001: exit.spread_per_fill_bps: oracle=6 main=3 diff=3
+M2_per_fill_halved [PER_FILL_ADVERSE: wrongly /2]: KILLED
+  golden witness: FL-C: entry.spread_per_fill_bps: oracle=10 main=20 diff=10
+  generated witness: RND-00000: entry.spread_per_fill_bps: oracle=6.75 main=13.5 diff=6.75
+M3_entry_only_spread [spread charged on entry only]: KILLED
+  golden witness: FL-A: exit.spread_per_fill_bps: oracle=0 main=10 diff=10
+  generated witness: RND-00000: exit.spread_per_fill_bps: oracle=0 main=157 diff=157
+M4_exit_only_commission [commission charged on exit only]: KILLED
+  golden witness: FL-A: entry.commission: oracle=0 main=0.5 diff=0.5 (exact match required)
+  generated witness: RND-00000: entry.commission: oracle=0 main=1 diff=1 (exact match required)
+M5_short_sign_inverted [SHORT entry/exit signs inverted]: KILLED
+  golden witness: FL-B: entry.order_side: oracle=BUY main=SELL
+  generated witness: RND-00001: entry.order_side: oracle=BUY main=SELL
+M6_entry_fill_uses_mid [ENTRY_FILL anchor uses ENTRY_MID]: KILLED
+  golden witness: FL-G: stop.anchor_price: oracle=100 main=100.15 diff=0.15
+  generated witness: RND-00001: stop.anchor_price: oracle=1543.6 main=1535 diff=8.6
+M7_favourable_slippage [slippage favours the user]: KILLED
+  golden witness: FL-A: entry.slippage_cost: oracle=-0.5 main=0.5 diff=1
+  generated witness: RND-00000: entry.slippage_cost: oracle=-4.730383125 main=4.730383125 diff=9.46076625
+M8_tick_rounding_reversed [BUY down / SELL up tick rounding]: KILLED
+  golden witness: FL-E: entry.rounding_cost: oracle=-0.30045 main=0.19955 diff=0.5
+  generated witness: RND-00000: entry.rounding_cost: oracle=-0.02145975 main=0.01104025 diff=0.0325
+RESULT: all 8 mutations killed

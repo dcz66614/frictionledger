@@ -1,0 +1,14 @@
+{
+  "seed": 20261129,
+  "golden_cases": 7,
+  "generated_cases": 1000,
+  "total_cases": 1007,
+  "passed": 1007,
+  "failed": 0,
+  "parity_percent": "100",
+  "max_abs_error": "3.603866367953107607332572459173465218188E-24",
+  "max_abs_error_fraction": "25577/7097100000000000000000000000",
+  "tolerance": "1e-12",
+  "report_sha256": "a1e6ddfd1d9f6f349bd65e1894582486c7aeba942fcc4c928612dc43db2b5536",
+  "failures": []
+}
