@@ -1,0 +1,33 @@
+parse 2000: 0.432s
+calc 2000 (warm): 1.025s
+         3030046 function calls in 3.104 seconds
+
+   Ordered by: cumulative time
+   List reduced from 80 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.001    0.001    3.126    3.126 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/ledger.py:266(calculate_batch)
+     2001    0.003    0.000    3.096    0.002 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/ledger.py:286(<genexpr>)
+     2000    0.052    0.000    3.093    0.002 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/ledger.py:106(calculate_trade)
+    43386    0.030    0.000    1.307    0.000 {built-in method builtins.next}
+    43386    0.057    0.000    1.277    0.000 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/prices.py:100(decimal_context)
+    21693    0.024    0.000    1.271    0.000 /usr/lib/python3.12/contextlib.py:132(__enter__)
+    21693    0.460    0.000    1.177    0.000 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/prices.py:47(required_precision)
+     2600    0.143    0.000    1.154    0.000 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/validation.py:359(validate_trade)
+      600    0.018    0.000    0.882    0.001 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/stops.py:72(calculate_stop)
+     5200    0.023    0.000    0.825    0.000 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/fees.py:110(calculate_fee)
+     6400    0.054    0.000    0.694    0.000 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/validation.py:311(_check_final_fill_positive)
+     5200    0.052    0.000    0.582    0.000 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/prices.py:170(compute_leg_price)
+   211876    0.318    0.000    0.552    0.000 {method 'as_tuple' of 'decimal.Decimal' objects}
+     5200    0.023    0.000    0.454    0.000 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/fees.py:81(raw_fee)
+    27976    0.059    0.000    0.284    0.000 /usr/lib/python3.12/fractions.py:613(forward)
+    45400    0.096    0.000    0.247    0.000 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/validation.py:59(check_decimal_bounds)
+   211876    0.174    0.000    0.234    0.000 <string>:1(<lambda>)
+    53264    0.087    0.000    0.234    0.000 /usr/lib/python3.12/fractions.py:186(__new__)
+     3492    0.004    0.000    0.225    0.000 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/rounding.py:86(round_to_tick)
+     3492    0.027    0.000    0.222    0.000 /home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/rounding.py:61(apply_tick_rounding)
+   338598    0.118    0.000    0.170    0.000 {built-in method builtins.isinstance}
+    19486    0.046    0.000    0.157    0.000 /usr/lib/python3.12/fractions.py:627(reverse)
+
+
+

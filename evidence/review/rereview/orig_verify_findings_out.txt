@@ -1,0 +1,27 @@
+--- F01 conservation ---
+gross=-35.751849692251854839897421 net=-36.2561724782426449877107689778430205845
+gross-net=1008645571981580295626695955686041169/2000000000000000000000000000000000000 (exact, via Fraction)
+friction =0.5043227859907901478133479778430205845
+exact equality: True
+batch validation_summary: calculation_version=frictionledger.calc/v1; 1 trade(s) calculated; per-trade conservation gross_pnl - net_pnl == total_friction verified exactly (§6.5)
+--- F02 tick precision ---
+entry fill=100.01 rounding_cost=0.09999999999999999999999990 (exact expectation: fill 100.01, cost ~0.1)
+--- F03 fee HALF_UP boundary ---
+entry fee=0.00 (exact: 0.004999...9 < 0.005 -> 0.00)
+--- F05 validate vs calculate, tick=101 ---
+parse_trade: INVALID_INPUT: exit: tick rounding would drive the fill price non-positive (§6.2)
+calculate: InvalidInputError: INVALID_INPUT: exit: tick rounding would drive the fill price non-positive (§6.2)
+--- F06 unselected anchor ---
+selected ENTRY_FILL: anchor=2 trigger=1.0 exit_fill=1 net=-10.02
+unselected ENTRY_MID raises: InvalidInputError: INVALID_INPUT: exit: tick rounding would drive the fill price non-positive (§6.2)
+--- F07 BUY adverse==1 ---
+parse: OK
+raw_fill BUY a=1: 200
+--- F08 core batch cap ---
+Traceback (most recent call last):
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/evidence/review/probes/verify_findings.py", line 70, in <module>
+    rep = core_batch([tr]*10001)
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/src/frictionledger/core/ledger.py", line 283, in calculate_batch
+    raise InvalidInputError(
+frictionledger.validation.InvalidInputError: INVALID_INPUT: trades: batch exceeds the 10000-trade limit (§7.2)

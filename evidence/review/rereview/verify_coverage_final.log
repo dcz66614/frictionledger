@@ -1,0 +1,6 @@
+should-review files : 73
+files fully covered : 73
+packs               : 18 (READ 18)
+coverage            : 100.0%
+
+PASS: 100% core code and key config covered, hashes consistent, all packs READ.

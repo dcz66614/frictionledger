@@ -1,0 +1,43 @@
+=== F01 claim: q=M=1e40, entry 1e40 exit 2e40, zero spread/slip, entry fixed 0.01 ===
+parse OK; required_precision = 90
+RAISED RuntimeError: internal error: conservation gross_pnl - net_pnl == total_friction violated (§6.5)
+
+=== R01 claim: q=M=1e40, mids 1e40/1e40, FL-A spread/slip preserved, entry fixed 0.01, notional 0 ===
+required_precision = 92
+entry commission: 0.01
+component sum (Fraction): 300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001/100
+reported total_friction: 3.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000E+117  as Fraction: 3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+components == friction: False  diff: 1/100
+gross-net==friction: True
+batch summary: calculation_version=frictionledger.calc/v1; 1 trade(s) calculated; per-trade conservation gross_pnl - net_pnl == total_friction verified exactly (§6.5)
+
+=== R02 claim: UI stop percent conversion ===
+fn: fraction_to_percent_str
+fn: percent_to_fraction_str
+no percent_to_fraction
+
+=== R02 end-to-end ===
+percent 1.00000000000000000000000000001 -> fraction_str '0.01' (exact: 0.0100000000000000000000000000001)
+roundtrip back: 
+fraction_to_percent_str(exact fraction): 1
+Traceback (most recent call last):
+  File "<stdin>", line 14, in <module>
+  File "<stdin>", line 11, in mk
+NameError: name 'fla' is not defined
+
+=== R02 end-to-end (rerun) ===
+direct core: trigger=98.9999999999999999999999999999900 exit_fill=98 net_at_stop=-20.9900000000000000000000000000000
+via UI conv: trigger=99.00 exit_fill=99 net_at_stop=-11.00
+
+=== F09 lexical: parser vs schema ===
+schema quantity: {'type': 'string', 'pattern': '^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]{1,3})?$', 'description': 'Decimal value as a decimal string; JSON numbers are not authoritative (§7.2).'}
+'10': parser=Accept schema_pattern_match=True
+' 10 ': parser=Accept schema_pattern_match=False
+'1e0001': parser=Accept schema_pattern_match=False
+'1e1': parser=Accept schema_pattern_match=True
+'+10': parser=Reject schema_pattern_match=False
+'10.0': parser=Accept schema_pattern_match=True
+'1E+01': parser=Accept schema_pattern_match=True
+'007': parser=Accept schema_pattern_match=True
+'1e001': parser=Accept schema_pattern_match=True
+'0.10': parser=Accept schema_pattern_match=True

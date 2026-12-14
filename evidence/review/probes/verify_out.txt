@@ -1,0 +1,28 @@
+--- F01 conservation ---
+gross=-35.751849692251854839897421 net=-36.25617247824264498771076898
+gross-net=0.50432278599079014781334798
+friction =0.5043227859907901478133479778
+exact equality: False
+batch validation_summary: 1 trade(s) calculated; per-trade conservation gross_pnl - net_pnl == total_friction holds (§6.5)
+--- F02 tick precision ---
+entry fill=100.00 rounding_cost=0E-25 (exact expectation: fill 100.01, cost ~0.1)
+--- F03 fee HALF_UP boundary ---
+entry fee=0.01 (exact: 0.004999...9 < 0.005 -> 0.00)
+--- F05 validate vs calculate, tick=101 ---
+parse_trade: OK (validation passes)
+calculate: InvalidInputError: INVALID_INPUT: exit: tick rounding would drive the fill price non-positive (§6.2)
+--- F06 unselected anchor ---
+selected ENTRY_FILL: anchor=2 trigger=1.0 exit_fill=1 net=-10.02
+unselected ENTRY_MID raises: InvalidInputError: INVALID_INPUT: exit: tick rounding would drive the fill price non-positive (§6.2)
+--- F07 BUY adverse==1 ---
+parse: INVALID_INPUT: entry: spread+slippage would drive the fill price non-positive (§6.2)
+raw_fill BUY a=1: 200
+--- F08 core batch cap ---
+core calculate_batch 10001 trades -> trade_count=10001
+--- F09 schema vs parser ---
+int quantity + stop=null: parsed+calculated, friction=4.00
+schema quantity type: {'type': 'string', 'pattern': '^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$', 'description': 'Decimal value as a decimal string; JSON numbers are not authoritative (§7.2).'}
+schema stop: {'type': 'object', 'additionalProperties': False, 'required': ['loss_pct', 'anchor'], 'properties': {'loss_pct': {'type': 'string', 'pattern': '^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$', 'description': 'Decimal string in [0, 0.5]; range enforced by validation.py (§6.6).'}, 'anchor': {'enum': ['ENTRY_MID', 'ENTRY_FILL']}}}
+--- F11 row keys ---
+row keys: ['trade_id', 'spread_convention', 'gross_pnl', 'total_friction', 'net_pnl', 'friction_bps', 'entry_ledger', 'exit_ledger']
+summary: calculation_version=frictionledger.calc/v1; 1 trade(s) calculated; per-trade conservation gross_pnl - net_pnl == total_friction holds (§6.5)

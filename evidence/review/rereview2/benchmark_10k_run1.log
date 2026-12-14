@@ -1,0 +1,31 @@
+=== load before ===
+ 17:08:39 up  2:29,  0 user,  load average: 3.27, 3.53, 3.56
+=== invocation 1 ===
+{
+  "seed": 20261129,
+  "trades": 10000,
+  "runs": 3,
+  "threshold_seconds": 3.0,
+  "parse_seconds": 1.9228,
+  "calculate_seconds": [
+    1.7594,
+    1.1819,
+    1.2644
+  ],
+  "median_seconds": 1.2644,
+  "totals_checksum_sha256": "61a05eb31e29861fded867cfb0600ebc4ab4349f3837747201bed8d48d611699",
+  "checksums_identical": true,
+  "conservation_rows_checked": 10000,
+  "environment": {
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "cpu_model": "AMD EPYC 9D25 126-Core Processor",
+    "cpu_count": 4,
+    "ram_total": "8189844 kB",
+    "python": "3.12.3",
+    "python_executable": "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/.venv/bin/python"
+  },
+  "verdict": "PASS"
+}
+exit=0
+=== load after 1 ===
+ 17:08:46 up  2:30,  0 user,  load average: 3.08, 3.49, 3.54

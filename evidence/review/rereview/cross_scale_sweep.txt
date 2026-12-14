@@ -1,0 +1,10 @@
+sweep q=M=mid=1e{k}, FL-A spread/slip, entry fixed 0.01, notional 0: component reconciliation
+k=5: prec=57 components==friction: True diff=0
+k=10: prec=62 components==friction: True diff=0
+k=15: prec=67 components==friction: True diff=0
+k=20: prec=72 components==friction: True diff=0
+k=25: prec=77 components==friction: True diff=0
+k=30: prec=82 components==friction: False diff=1/100
+k=35: prec=87 components==friction: False diff=1/100
+k=40: prec=92 components==friction: False diff=1/100
+k=50: prec=102 components==friction: False diff=1/100

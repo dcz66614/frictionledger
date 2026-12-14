@@ -1,0 +1,19 @@
+tick_exact: net=-6.00 friction=6.00 e_fill=100.00 x_fill=100.00 e_fee=3.00 x_fee=3.00 e_rnd=0.00 x_rnd=-0.00
+tick_ceil: net=-8.0000 friction=7.9000 e_fill=100.05 x_fill=99.85 e_fee=3.00 x_fee=3.00 e_rnd=0.40 x_rnd=-0.0000
+tick_floor_sell: net=-7.5000 friction=7.6000 e_fill=100.15 x_fill=100.00 e_fee=3.00 x_fee=3.00 e_rnd=0.0000 x_rnd=0.10
+half_up: net=-8.01 friction=8.01 e_fill=100.1500 x_fill=99.8500 e_fee=2.01 x_fee=3.00 e_rnd=0 x_rnd=0
+half_down: net=-8.00 friction=8.00 e_fill=100.1500 x_fill=99.8500 e_fee=2.00 x_fee=3.00 e_rnd=0 x_rnd=0
+prec40: net=-9.003703703670370370367037038 friction=9.003703703670370370367037038 e_fill=100.2736419741958641974195864 x_fill=99.97327160382882716038288272 e_fee=3.00 x_fee=3.00 e_rnd=0 x_rnd=0
+short_flat: net=-9.00 friction=9.00 e_fill=99.8500 x_fill=100.1500 e_fee=3.00 x_fee=3.00 e_rnd=0 x_rnd=0
+long_flat: net=-9.00 friction=9.00 e_fill=100.1500 x_fill=99.8500 e_fee=3.00 x_fee=3.00 e_rnd=0 x_rnd=0
+ccy0: net=-9.0 friction=9.0 e_fill=100.1500 x_fill=99.8500 e_fee=3 x_fee=3 e_rnd=0 x_rnd=0
+ccy8: net=-9.00000000 friction=9.00000000 e_fill=100.1500 x_fill=99.8500 e_fee=3.00150000 x_fee=2.99850000 e_rnd=0 x_rnd=0
+stop_tick_zero: InvalidInputError: INVALID_INPUT: exit: tick rounding would drive the fill price non-positive (§6.2)
+stop ENTRY_MID spread=20: trigger=90.0 anchor_price=100 exit_fill=89.86500 net_at_stop=-108.75
+stop ENTRY_MID spread=500: trigger=90.0 anchor_price=100 exit_fill=89.86500 net_at_stop=-132.78
+stop ENTRY_FILL spread=20: trigger=90.13500 anchor_price=100.1500 exit_fill=89.999797500 net_at_stop=-107.402025
+stop ENTRY_FILL spread=500: trigger=92.29500 anchor_price=102.5500 exit_fill=92.156557500 net_at_stop=-109.884425
+short_stop: trigger=110.0 exit_fill=110.16500 net_at_stop=-109.25
+prec40_move: gross=18.64197532086419753208641975 net=9.590308654212530865421253084 friction=9.051666666651666666665166666 conservation_ok=True
+exact spread+slippage (Fraction) = 3.031666666651667; code spread+slip = 3.031666666651666666665166666
+abs diff vs exact = 6.665e-28 (PLAN 5.3 oracle tolerance 1e-12)

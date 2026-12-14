@@ -1,0 +1,18 @@
+nonpos_fill: InvalidInputError: INVALID_INPUT: exit: spread+slippage would drive the fill price non-positive (§6.2) [0.00s]
+tick_floor_zero: InvalidInputError: INVALID_INPUT: exit: tick rounding would drive the fill price non-positive (§6.2) [0.00s]
+tick_exact: AttributeError: 'TradeLedger' object has no attribute 'entry' [0.00s]
+tick_ceil: AttributeError: 'TradeLedger' object has no attribute 'entry' [0.00s]
+half_up: AttributeError: 'TradeLedger' object has no attribute 'entry' [0.00s]
+half_down: AttributeError: 'TradeLedger' object has no attribute 'entry' [0.00s]
+float_qty: InvalidInputError: INVALID_INPUT: quantity: JSON number is not an authoritative numeric value; use a decimal string [0.00s]
+nan_literal: InvalidInputError: INVALID_INPUT: entry.mid_price: JSON number is not an authoritative numeric value; use a decimal string [0.00s]
+inf_string: InvalidInputError: INVALID_INPUT: entry.mid_price: not a decimal string: 'Infinity' [0.00s]
+huge_exp_1e5: InvalidInputError: INVALID_INPUT: entry.mid_price: decimal exponent exceeds the §7.2 numeric bounds [0.00s]
+fee_quantize_1e60: AttributeError: 'TradeLedger' object has no attribute 'entry' [0.00s]
+prec40: AttributeError: 'TradeLedger' object has no attribute 'entry' [0.03s]
+batch_10001: InvalidInputError: INVALID_INPUT: trades: batch exceeds the 10000-trade limit (§7.2) [0.02s]
+Traceback (most recent call last):
+  File "/home/hatch/workspace/p050-establishment/P050-FrictionLedger/evidence/review/probes/probes2.py", line 74, in <module>
+    print(f"stop {anchor} spread={s}: trigger={r.stop.stop_trigger_mid} exit_fill_at_stop={r.stop.exit_fill_price} net_at_stop={r.stop.net_pnl}")
+                                               ^^^^^^
+AttributeError: 'TradeLedger' object has no attribute 'stop'
