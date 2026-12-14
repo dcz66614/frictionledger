@@ -1,0 +1,62 @@
+{
+  "id": "FL-E",
+  "description": "tick size + BUY ceiling / SELL floor (§9.1 FL-E)",
+  "input": {
+    "schema": "frictionledger.trade/v1",
+    "trade_id": "FL-E",
+    "currency": "USD",
+    "side": "LONG",
+    "quantity": "10",
+    "multiplier": "1",
+    "spread_convention": "QUOTE_WIDTH",
+    "entry": {
+      "mid_price": "100.03",
+      "spread_bps": "20",
+      "slippage_bps": "5"
+    },
+    "exit": {
+      "mid_price": "99.97",
+      "spread_bps": "20",
+      "slippage_bps": "5"
+    },
+    "commission_entry": {
+      "fixed_per_order": "0",
+      "per_unit": "0",
+      "notional_rate": "0.0005",
+      "minimum": "0"
+    },
+    "commission_exit": {
+      "fixed_per_order": "0",
+      "per_unit": "0",
+      "notional_rate": "0.0005",
+      "minimum": "0"
+    },
+    "tick_size": "0.05",
+    "currency_decimals": 2
+  },
+  "expected": {
+    "entry_order_side": "BUY",
+    "exit_order_side": "SELL",
+    "entry_fill": "100.20",
+    "exit_fill": "99.80",
+    "entry_spread_per_fill_bps": "10.00",
+    "exit_spread_per_fill_bps": "10.00",
+    "spread_per_fill_bps": "10.00",
+    "entry_spread_cost": "1.0003",
+    "exit_spread_cost": "0.9997",
+    "entry_slippage_cost": "0.50015",
+    "exit_slippage_cost": "0.49985",
+    "entry_rounding_cost": "0.19955",
+    "exit_rounding_cost": "0.20045",
+    "entry_commission": "0.50",
+    "exit_commission": "0.50",
+    "round_trip_spread_cost": "2.00",
+    "round_trip_slippage_cost": "1.00",
+    "round_trip_commission": "1.00",
+    "gross_pnl": "-0.60",
+    "total_friction": "4.40",
+    "net_pnl": "-5.00",
+    "friction_bps": "440000/10003"
+  },
+  "expected_source": "tests/oracle/fraction_oracle.py (PROJECT_BOOK section 6); section-8 book values verified item-for-item by scripts/gen_golden.py"
+}

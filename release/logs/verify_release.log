@@ -1,0 +1,15 @@
+[PASS] spec_files_exist: all 4 specification files present
+[PASS] spec_hashes_match_sha256sums: 4/4 match (SHA256SUMS at 00_specification/SHA256SUMS.txt)
+[PASS] pyproject_declares_dependencies: streamlit/plotly/pytest declared
+[PASS] requirements_lock_pins: streamlit/plotly/pytest pinned
+[PASS] core_no_float_calls: zero float( calls under src/
+[INFO] ui/charts.py converts Decimal to float only as Plotly display coordinates; exact values ride in labels/downloads (T009).
+[PASS] no_network_imports: zero network imports / URL literals in src/, ui/, app.py
+[PASS] examples_validate: FL-A/B/C/D-stop parse; batch-100 loads 100 trades
+[PASS] golden_eight_fixtures: FL-A..FL-H present with input/expected
+[PASS] schemas_present: trade/batch/report schemas parse
+[PASS] required_structure: 15 paths + 6 integration test files
+[PASS] sources_compile: 19 files compile
+[PASS] export_roundtrip_smoke: FL-A report round-trips; net_pnl=-4
+[INFO] release package artifacts absent (extracted source tree); package checks run in the release tree.
+RESULT: 12/12 checks passed

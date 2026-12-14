@@ -1,0 +1,17 @@
+{
+  "seed": 20261129,
+  "golden_cases": 7,
+  "generated_cases": 1000,
+  "total_cases": 1007,
+  "passed": 1007,
+  "failed": 0,
+  "parity_percent": "100",
+  "exact_match_cases": 6,
+  "golden_exact_match_cases": 7,
+  "max_abs_error": "2.392113338121041979499902069595873865639E-54",
+  "max_abs_error_fraction": "229/95731250000000000000000000000000000000000000000000000000",
+  "tolerance": "1e-12",
+  "report_sha256": "0bbfa4957946bfdb11b4323aa28fdd1b60f7501dd097140b5586bc92ebcdec4a",
+  "failures": [],
+  "golden_exact_failures": []
+}
