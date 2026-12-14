@@ -1,0 +1,4 @@
+offline probe verdict=PASS
+static_scan: PASS {"files_scanned": 19, "offenders": []}
+network_namespace_flow: PASS {"method": "unshare -rn (no network interfaces except loopback)", "interfaces_in_namespace": ["lo"], "external_connectivity": "unreachable: [Errno 101] Network is unreachable", "detail": {"core_net_pnl": "-4", "ui_net_pnl_after_switch": "-6.00 USD", "ui_net_pnl_after_preset": "-4.00 USD", "download_buttons": 2}, "error": null, "child_exit_code": 0}
+streamlit_server_audit: PASS {"http_status": 200, "http_body_bytes": 7863, "listeners": [{"local": "0100007F:2257", "remote": "00000000:0000", "state": "0A", "ipv6": false}], "external_established": []}

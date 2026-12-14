@@ -1,0 +1,51 @@
+You are an independent code reviewer doing an AUTHORIZED DEFENSIVE code review. Context first: this is our own project (P050 FrictionLedger, a local trading-cost calculator) at a frozen candidate commit, and this review is part of its pre-release quality gate. Your work is READ-ONLY analysis of the local copy plus small local behavioral test scripts that assert what the code returns. You are NOT interacting with any live service, NOT contacting any third party, and NOT modifying any file in the repository. If you find a defect, the outcome is a fix task for the maintainers so the defect gets corrected before release — that is the entire purpose.
+
+Repository (read-only): /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+Base commit under review: 93b4fb2. Python venv: .venv/bin/python (run local behavioral test scripts with it; write any scratch scripts under /tmp only, never into the repo).
+
+Use your tools: READ the review packs release/REVIEW_PACK_01.md .. release/REVIEW_PACK_15.md (they contain the full source text with path and line ranges; release/REVIEW_INDEX.md lists every file with SHA-256), READ the frozen specs PROJECT_BOOK.md and IMPLEMENTATION_PLAN.md, and RUN local behavioral test scripts to confirm or refute each suspicion. Do not just reason from this summary.
+
+Frozen specification anchors you must check the code against, item by item:
+- PROJECT_BOOK §6.1 symbols and spread conventions: QUOTE_WIDTH means per-fill spread bps = input/2; PER_FILL_ADVERSE means per-fill = input. A flat round trip costs about one full quote width under QUOTE_WIDTH and about twice the per-fill rate under PER_FILL_ADVERSE.
+- §6.2 per-leg fill price: raw_fill = mid * (1 + u*a), a=(h+l)/10000, u_e=d, u_x=-d; LONG buys above mid and sells below; SHORT sells below mid and buys above. Tick rounding: BUY rounds UP to tick, SELL rounds DOWN; tick_size=0 means no rounding; rounding cost is booked separately, never folded into spread or slippage. Input validation must guarantee a positive final fill price; parameters producing a non-positive fill price must return INVALID_INPUT.
+- §6.3 per-leg costs: spread_cost = q*M*mid*h/10000; slippage_cost = q*M*mid*l/10000; rounding_cost = q*M*u*(fill-raw_fill) and must never be negative.
+- §6.4 commissions: entry and exit each use their own CommissionSchedule; raw_fee = fixed + per_unit*q + notional_rate*(q*M*fill); fee = round_currency(max(minimum, raw_fee), currency_decimals, HALF_UP); currency_decimals in 0..8, default 2; each leg rounded separately with ROUND_HALF_UP; negative rates / rebates are not allowed.
+- §6.5: gross_pnl = d*q*M*(exit_mid-entry_mid); total_friction = sum of both legs' spread+slippage+rounding+fees; net = gross - total_friction; conservation gross-net == total_friction; friction_bps denominator is fixed to entry notional entry_mid*q*M.
+- §6.6 stops: stop_loss_pct in [0, 0.5]; anchors ENTRY_MID (anchor=entry_mid) and ENTRY_FILL (anchor=entry_fill); stop_trigger_mid = anchor*(1 - d*stop_loss_pct); trigger computation must NOT use exit-leg costs; the stop exit fill and net P&L use full entry+exit costs; under ENTRY_MID, changing entry spread/slippage must not move the trigger; under ENTRY_FILL it must.
+- PLAN §5.3 conservation identities and tolerance: Decimal main implementation must match Decimal Golden exactly; Fraction Oracle vs converted Decimal output allows abs error <= 1e-12.
+- PLAN §9.3 mutation list (8 semantic mutations the test suite must kill): (1) QUOTE_WIDTH /2 removed; (2) PER_FILL_ADVERSE wrongly /2; (3) spread only on entry; (4) commission only on exit; (5) SHORT entry/exit side sign flipped; (6) ENTRY_FILL stop wrongly uses ENTRY_MID; (7) slippage direction favors the user; (8) BUY rounds down / SELL rounds up. Check that scripts/run_mutations.py and the tests really kill each one.
+- BOOK §11 V01-V14 acceptance thresholds (Golden vs independent Oracle, 1000-case parity at fixed seed, conservation, spread semantics, direction symmetry, stop behavior, tick direction, mutation kill, 10k batch <=3s, offline/no external requests, UI evidence, 100x hash stability, CLI/schema, delivery integrity). Flag any place where code or tests claim a threshold they do not actually enforce.
+
+Focus areas (check each explicitly):
+1. Double-spread semantics: no double-counting or halving errors across the two conventions; labels shown to users match the convention used.
+2. Both-leg commissions: entry and exit each charged exactly once, per-leg minimum applied per leg, notional based on that leg's fill price.
+3. Tick rounding direction and boundaries: exact-on-tick prices unchanged; prices a hair above/below a tick boundary; tick larger than price; rounding cost never negative and never hidden.
+4. Stop trigger/fill separation: trigger price vs exit fill price are distinct fields and concepts in code, CLI output, and UI text; exit costs never enter the trigger.
+5. Decimal precision and HALF_UP: fee rounding mode, context precision, any place Decimal is constructed from a binary float, any quantize with wrong exponent, extreme exponents or huge magnitudes causing wrong results or runaway memory/time.
+6. Float leakage: any float arithmetic in core computation paths (src/frictionledger/**), including JSON parsing (json.load with parse_float), CSV export formatting, UI helpers, charts/sensitivity.
+7. Input validation completeness: q>0, M>0, mids>0, spread/slippage bps non-negative, stop_loss_pct in [0,0.5], currency_decimals 0..8, non-positive fill price rejected as INVALID_INPUT (BOOK §6.2), batch cap of 10,000 trades enforced, JSON numbers that are floats rejected or handled per contract, unknown fields / wrong schema version handling, NaN/Infinity rejection, negative fee components rejected.
+8. Oracle independence: tests/oracle/fraction_oracle.py must not import the main implementation's computation functions; parity comparison must not be vacuous (e.g., comparing a value to itself, tolerances masking real divergence, case generator only producing trivial cases).
+9. UI formula duplication: app.py and ui/** must call core APIs, not re-implement formulas; any duplicated arithmetic that could drift from core is a finding.
+10. Offline behavior: no network calls, telemetry, or external resource loads in code paths; Streamlit config does not enable external requests.
+11. Error handling: invalid input exits nonzero with a clear error and no partial/corrupt output files; batch with one bad trade behaves per contract.
+12. Determinism: report output ordering and formatting stable across runs (hash stability), no dict-order or timestamp leakage into hashed outputs.
+
+Severity scale:
+- P0: wrong money math on plausible inputs, conservation violated, crash/hang/runaway resource use on valid input, or a spec formula implemented incorrectly.
+- P1: validation gap letting invalid input produce a silently wrong report, oracle/parity vacuity hiding a class of defects, UI showing numbers that differ from core, offline violation.
+- P2: edge-case defect with narrow trigger, misleading labels/docs, test weakness that does not currently hide a wrong result.
+- P3: style, naming, minor robustness suggestions.
+
+Output format (exactly this structure):
+1. First line: VERDICT: P0=<n> P1=<n> P2=<n> P3=<n>
+2. Then one block per finding:
+   FINDING <id> [P0|P1|P2|P3] <short title>
+   Anchor: <spec section, e.g. BOOK §6.4>
+   Location: <file:line>
+   Evidence: <what the code does, quoted or paraphrased precisely>
+   Local behavioral test: <the script you ran, or exact inputs, and the observed output vs expected>
+   Impact: <plain-language consequence>
+3. Then a section "CHECKED AND CLEAN" listing each focus area 1-12 with one line on how you verified it (tool evidence, not assertion).
+4. Then "COVERAGE" stating which packs/files you actually read.
+
+If you find zero P0/P1, say so plainly in the VERDICT line counts. Do not invent findings to fill space; every finding needs tool evidence. Do not modify any repository file.

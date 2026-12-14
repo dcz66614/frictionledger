@@ -1,0 +1,53 @@
+You are an independent code reviewer doing an AUTHORIZED DEFENSIVE code review. Context first: this is our own project (P050 FrictionLedger, a local trading-cost calculator) at a frozen candidate commit, and this review is part of its pre-release quality gate. Your work is READ-ONLY analysis of the local copy plus small local behavioral test scripts that assert what the code returns. You are NOT interacting with any live service, NOT contacting any third party, and NOT modifying any file in the repository. If you find a defect, the outcome is a fix task for the maintainers so the defect gets corrected before release — that is the entire purpose.
+
+Repository (read-only): /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+This is a RE-REVIEW. First review (base 93b4fb2, report evidence/review/REVIEW_REPORT.md) found F01-F14 (P0=4, P1=4, P2=4, P3=2). Three fix commits followed: 6df5138 (FIX-T011-1 precision, F01-F04), 6cb345a (FIX-T011-2/3/5 bounds/validation/contract, F05-F09, F11-F14), a37fc59 (FIX-T011-4 gates, F10). Current HEAD: a37fc59. Python venv: .venv/bin/python (run local behavioral test scripts with it; write scratch scripts under /tmp only).
+
+Use your tools: READ the review packs release/REVIEW_PACK_01.md .. release/REVIEW_PACK_18.md (full current source text; release/REVIEW_INDEX.md lists every file with SHA-256), READ the fix diff (`git diff 47ec369..a37fc59` — 24 files; key files: src/frictionledger/core/prices.py, core/fees.py, core/ledger.py, core/rounding.py, validation.py, io/json_io.py, models.py, cli.py, ui/components.py, app.py, tests/oracle/fraction_oracle.py, tests/oracle/parity_lib.py, tests/oracle/test_parity.py, scripts/run_parity.py, examples/schema/*.json), READ the frozen specs PROJECT_BOOK.md and IMPLEMENTATION_PLAN.md, and RUN local behavioral test scripts to confirm or refute each closure. Do not just reason from this summary.
+
+Findings to adjudicate one by one (CLOSED or OPEN, each with a local behavioral test you ran):
+- F01 [P0] 28-digit Decimal context broke conservation gross-net==total_friction (BOOK §6.5) while the report unconditionally claimed it held. Repro inputs: quantity/multiplier 1.23456789, entry mid 123.45678901, entry spread 1.23456789.
+- F02 [P0] raw_fill pre-rounded by 28-digit context made tick selection wrong by one tick (§6.2/§6.3). Repro: entry mid 100.00000000000000000000000001, tick 0.01, zero spread/slippage; exact fill 100.01.
+- F03 [P0] commission intermediate rounding pushed a fee across the HALF_UP boundary (§6.4). Repro: fixed_per_order 0.0049999999999999999999999999999 -> exact fee 0.00, buggy 0.01.
+- F04 [P0] legitimate large commission raised unhandled decimal.InvalidOperation, CLI crashed with traceback (§6.4/§7.2). Repro: both mids 1e60; also fixed_per_order 1e26.
+- F05 [P1] `validate` accepted trades whose final tick-rounded fill is zero; UI calculate path unguarded (§6.2/§7.3). Repro: FL-A with tick_size 101.
+- F06 [P1] UI unconditionally computed both stop anchors; the unselected anchor's failure aborted a legitimate calculation (§5.2/§6.6). Repro: both mids 1.1, tick 1, stop 0.5 selected ENTRY_FILL; ENTRY_MID comparison leg rounds to zero.
+- F07 [P2] BUY-side adverse>=1 rejected although the frozen formula gives a positive fill (§6.2). Repro: entry spread 20 (QUOTE_WIDTH) + slippage 9990 -> adverse exactly 1, raw fill 200.
+- F08 [P2] core calculate_batch bypassed the 10,000-trade cap (FR09/§7.2). Repro: calculate_batch([trade]*10001).
+- F09 [P2] runtime parser accepted values outside the published schema (§7.2). Repro: quantity as JSON integer 10, stop null.
+- F10 [P1] Golden exactness and conservation gates weaker than frozen thresholds (PLAN §5.3, V01-V03): main totals compared to Golden only within 1e-12, conservation property ran 200 cases not 1000. Fix claims: exact zero-tolerance main-vs-Golden assertions, conservation on all 1000 generated cases + 7 Goldens, FL-E friction_bps is a non-terminating fraction 440000/10003 handled under §5.3's Fraction clause (correctly-rounded + within 1e-12). Judge whether that FL-E treatment is faithful to §5.3 or a loophole.
+- F11 [P2] per-row output lacked the calculation version (§7.2).
+- F12 [P1] unbounded decimal exponent caused output/memory amplification (§6.2/§7.2). Repro: mid 1e100000 -> 1.2MB report; 1e999999999 -> ~1GB format expansion. Fix claims bounds: <=50 significant digits, |adjusted exponent| <=100, exponent >= -150, serialization guard 10,000 chars.
+- F13 [P3] batch dual export (CSV+JSON) not atomic.
+- F14 [P3] rounding_cost internally -0.00 (§6.3 numeric requirement was met; representation only).
+
+Incremental review of the fix diff — hunt for NEW defects the fixes may have introduced, anchored to BOOK §6 (formulas) and §11 (V01-V14 thresholds):
+1. Precision sizing (prices.required_precision / decimal_context): is the sized precision provably sufficient for every §6 operation chain (products q*M*mid*h, sums across legs, batch totals over 10,000 rows, stop computations, sensitivity grids)? Any path still on a fixed/default context (quantize sites, friction_bps division, UI format_money, CSV formatting)?
+2. Numeric bounds (validation.check_decimal_bounds, parse_output_decimal, serialization guard): can any accepted input still amplify (e.g., 50-digit coefficients with adjusted exponent 100 multiplied across q*M*mid, tick 1e-100 against mid 1e100, sensitivity axis values, programmatically constructed TradeInput bypassing parse)? Can any legitimate in-spec input be wrongly rejected?
+3. Validation final-fill check (Fraction-based _check_final_fill_positive): does parse-accept now exactly match calculate-success for tick/stop/adverse combinations, including SHORT and stop legs? Any divergence between the Fraction check and the Decimal core?
+4. Oracle change (fraction_oracle adverse guard moved to formed-price check): does the Oracle remain independent (imports only Fraction) and faithful to §6.2, or did it copy a main-implementation assumption? Do the 8 mutations still die?
+5. Contract changes: per-row calculation_version in JSON rows and CSV, report schema const, parser rejecting JSON numbers and stop null — any consumer broken (report re-read, batch-100, examples, UI downloads)?
+6. atomic_write_many: failure modes (rename-phase races, same target twice, cross-directory pairs, leftover temp files).
+7. Performance (V09: 10,000-trade core calculate_batch median <= 3s): the re-review measured median 5.22s then 3.13s on this shared VM (load avg ~4-5), while pre-fix code 93b4fb2 measured 1.94s back-to-back under the same load, and 0.97s at T010. Profile: required_precision ~38% of calculate time, validate_trade re-run inside calculate ~37%, Fraction final-fill check ~22%. Assess: is V09 met, and what severity do you assign to the regression?
+
+Frozen anchors: BOOK §6.1-§6.6 formulas (spread conventions, fill formation + tick direction, per-leg costs, HALF_UP commissions, conservation, stop anchors), §7.2 numeric/output contract, §11 V01-V14 thresholds; PLAN §5.3 (Decimal main vs Decimal Golden exact; Fraction Oracle tolerance 1e-12).
+
+Severity scale: P0 wrong money math on plausible inputs / conservation violated / crash or runaway resources on valid input / frozen formula implemented incorrectly. P1 validation gap producing silently wrong reports, gate vacuity hiding a defect class, frozen acceptance threshold (V01-V14) not met. P2 narrow edge-case defect, misleading contract surface, test weakness not currently hiding a wrong result. P3 style/minor robustness.
+
+Output format (exactly this structure):
+1. First line: VERDICT: P0=<n> P1=<n> P2=<n> P3=<n>
+2. Then one block per F01-F14:
+   F<nn> CLOSED|OPEN [severity if OPEN]
+   Evidence: <what the fixed code does, file:line>
+   Local behavioral test: <script/inputs you ran, observed vs expected>
+3. Then one block per NEW finding (id R01, R02, ...):
+   FINDING R<nn> [P0|P1|P2|P3] <short title>
+   Anchor: <spec section>
+   Location: <file:line>
+   Evidence: <precise>
+   Local behavioral test: <script/inputs, observed vs expected>
+   Impact: <plain-language consequence>
+4. Then "CHECKED AND CLEAN" for incremental areas 1-7 with tool evidence.
+5. Then "COVERAGE" stating which packs/files you actually read.
+
+If you find zero open P0/P1, say so plainly in the VERDICT counts. Every CLOSED/OPEN call needs tool evidence. Do not modify any repository file.

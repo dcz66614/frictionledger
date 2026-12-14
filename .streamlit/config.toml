@@ -1,0 +1,9 @@
+# FrictionLedger Streamlit configuration (P050-T008): local-only, headless,
+# no usage statistics — the app must run fully offline on 127.0.0.1.
+[browser]
+gatherUsageStats = false
+
+[server]
+address = "127.0.0.1"
+headless = true
+port = 8501

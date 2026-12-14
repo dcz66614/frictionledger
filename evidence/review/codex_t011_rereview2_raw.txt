@@ -1,0 +1,288 @@
+VERDICT: P0=0 P1=0 P2=1 P3=2
+
+### F01 CLOSED
+
+**Evidence:** `src/frictionledger/core/prices.py:75–395` propagates intermediate magnitude and decimal-place bounds through the calculation graph. `core/ledger.py:135–236` uses the resulting precision. `cli.py:152–158` converts internal arithmetic failures into structured errors.
+
+**Local behavioral test:** Ran the exact `1e40 × 1e40` reproduction through the core and CLI, supplying the JSON input through mocked `Path.read_bytes`. Observed:
+
+- Gross = `1e120`
+- Friction = `0.01`
+- Net = `1e120 − 0.01`, exact against Fraction
+- CLI exit = `0`, no traceback
+
+An injected RuntimeError produced `INTERNAL_ERROR: calculation: probe`, exit `2`.
+
+### R01 CLOSED
+
+**Evidence:** `core/prices.py:371–395` includes all eight friction components in precision propagation. `core/ledger.py:181–236` sums the components and independently remeasures reconciliation.
+
+**Local behavioral test:** Ran `test_fix6_r01_reproduction_input_reconciles` with both mids, multiplier and quantity equal to `1e40`, spread 20, slippage 5, and entry fixed fee `0.01`.
+
+Observed exact Fraction equality to `3 × 10^117 + 1/100`. The entry commission remained `0.01`, and the component reconciliation passed.
+
+The independent guard has a residual limitation described in S01.
+
+### R02 CLOSED
+
+**Evidence:** `ui/components.py:101–132` changes the Decimal tuple exponent directly, avoiding division or multiplication at ambient precision.
+
+**Local behavioral test:** Ran `test_fix7_ui_stop_matches_direct_core` using `1.00000000000000000000000000001` percent.
+
+- Fraction = `0.0100000000000000000000000000001`
+- UI and direct-core triggers matched exactly.
+- Both exit fills = `98`
+- Both stop net P&L values matched exactly.
+
+Additional 50-significant-digit percentage and state round-trip probes passed.
+
+### R03 CLOSED
+
+**Evidence:** `scripts/benchmark_10k.py` retains the frozen 10,000-trade workload, three calculation runs, conservation assertions, checksum comparison and three-second median threshold.
+
+**Local behavioral test:** Executed the official benchmark's `main()` using `.venv/bin/python`, suppressing evidence-file writes and instrumenting calculation process CPU time.
+
+| Run | Wall time | Process CPU |
+|---|---:|---:|
+| 1 | 2.1903 s | 1.5159 s |
+| 2 | 1.6168 s | 1.2296 s |
+| 3 | 2.3965 s | 1.3516 s |
+| **Median** | **2.1903 s** | **1.3516 s** |
+
+- Before load average = `5.61, 4.17, 3.74`
+- After load average = `5.76, 4.25, 3.77`
+- Four logical CPUs, AMD EPYC 9D25, Python 3.12.3
+- Checksums identical across all runs.
+- Conservation checked for 10,000 rows per run.
+
+**V09 PASS.** The measured wall-clock median is 0.8097 seconds below the threshold despite shared-machine load.
+
+### F09 CLOSED
+
+**Evidence:** `validation.py:51,136–146` implements whole-string lexical validation. Identical schema patterns appear in `trade.schema.json:40`, `batch.schema.json:64` and `report.schema.json:33`.
+
+**Local behavioral test:** Ran the 27-sample lexical regression set against the parser and patterns extracted from the actual schema JSON. Also exercised `parse_trade` through its quantity field.
+
+| Input | Parser lexical check | Schema |
+|---|---|---|
+| `"10"` | Accept | Accept |
+| `" 10 "` | Reject | Reject |
+| `"10\n"` | Reject | Reject |
+| `"1e0001"` | Reject | Reject |
+| `"1e001"` | Reject | Reject |
+| `"1e0"` | Accept | Accept |
+| `"1E+10"` | Accept | Accept |
+| `"007"` | Accept | Accept |
+| `".5"` | Reject | Reject |
+| `"10."` | Reject | Reject |
+
+All 27 lexical comparisons agreed. The quantity-level test additionally rejected `"-0"` under the positive-quantity requirement, as expected.
+
+No padded exponent literals were found in the scanned examples or Golden JSON files.
+
+### F13 CLOSED
+
+**Evidence:** `io/json_io.py:288–338` prepares all temporary files, rejects duplicate destinations, backs up existing targets, installs new files and attempts rollback following failure.
+
+**Local behavioral test:** Exercised the actual `atomic_write_many` control flow with an in-memory filesystem and mocked `os.replace`, injecting failure during the second installation.
+
+| Initial state | Observed after failure |
+|---|---|
+| Both targets absent | Neither target present, no leftovers |
+| Both targets existing | Both original contents restored, no leftovers |
+| Second backup fails | Both original contents retained |
+| Duplicate target | Rejected before installation |
+| Successful cross-directory pair | Both new contents installed |
+
+The original single-rename-failure reproduction is closed. Additional failure combinations are recorded in S02 and S03.
+
+The execution sandbox denied writable temporary directories, and the escalation request failed. These tests therefore establish transaction control-flow behavior using simulated filesystem operations. Physical filesystem rename behavior remains unverified.
+
+---
+
+### FINDING S01 [P2] Reconciliation guard can miss cross-scale loss under insufficient precision
+
+**Anchor:** BOOK §6.3, §6.5, §11 V03; PLAN §5.3.
+
+**Location:** `src/frictionledger/core/ledger.py:216–236,345–375`; `core/stops.py:174–190`.
+
+**Evidence:** The trade reconciliation guard increases calculation precision by a fixed 60 digits. The batch guard derives its precision from the already-computed gross, friction and net values. Neither independently establishes the required span from all original booked components.
+
+A sufficiently large cross-scale loss can consequently survive both guards.
+
+**Local behavioral test:** Injected a simulated precision-sizing regression by patching `ledger.trade_required_precision` to return `28`. Used the R01 shape at two scales.
+
+| Scale | Expected guard behavior | Observed |
+|---|---|---|
+| `1e15` | Reject lost cent | RuntimeError, correctly rejected |
+| `1e40` | Reject lost cent | Accepted and reported verified |
+
+At `1e40`, the resulting friction was `3.000000000000000000000000000E+117`, losing `0.01`. The batch summary still asserted exact component reconciliation.
+
+The unmodified precision implementation passed this same reproduction.
+
+**Impact:** A future precision-sizing regression could escape runtime detection and produce a misleading validation summary. This is a guard weakness without a demonstrated incorrect result on the current unmodified calculation path.
+
+**Fix task:** Derive independent reconciliation precision from the booked components and gross/net operands, including the batch remeasurement. Add a forced-underprecision regression covering the `1e40` case.
+
+### FINDING S02 [P3] Rollback restoration failures are silently discarded
+
+**Anchor:** BOOK §7.2, §11 V13; F13 export consistency requirement.
+
+**Location:** `src/frictionledger/io/json_io.py:312–333`.
+
+**Evidence:** Restoration calls catch `OSError` and discard the exception. The original installation exception is then propagated without identifying any unsuccessful restoration.
+
+**Local behavioral test:** Started with two existing targets containing `A` and `B`. Injected failure on the second installation followed by failure restoring the second backup.
+
+Observed filesystem state:
+
+```text
+/tmp/x/a       A
+/tmp/y/b.bak   B
+/tmp/y/b       missing
+```
+
+The caller received only the original installation failure.
+
+**Impact:** A secondary filesystem failure can leave an export destination missing while its original contents survive under an undisclosed backup name. Recovery becomes unnecessarily difficult.
+
+**Fix task:** Collect restoration exceptions and report affected targets and retained backup paths alongside the original failure.
+
+### FINDING S03 [P3] Successful export can silently retain stale backups
+
+**Anchor:** BOOK §7.2, §11 V13; F13 cleanup requirement.
+
+**Location:** `src/frictionledger/io/json_io.py:334–338`.
+
+**Evidence:** Backup removal after successful installation catches and ignores every `OSError`.
+
+**Local behavioral test:** Injected an unlink failure for the second backup after both installations completed.
+
+Observed:
+
+```text
+/tmp/x/a       newA
+/tmp/y/b       newB
+/tmp/y/b.bak   B
+```
+
+`atomic_write_many` returned successfully without reporting the retained backup.
+
+**Impact:** Old exported trading data can remain on disk without notification. Both current exports contain the correct generation.
+
+**Fix task:** Surface cleanup failures through an actionable warning or structured result while preserving the successfully installed outputs.
+
+---
+
+## CHECKED AND CLEAN
+
+### 1. Graph precision propagation
+
+`core/prices.py:75–395`, `core/fees.py:55–156`, `core/rounding.py:41–65`, `core/sensitivity.py:174–224,281–300`.
+
+Reviewed carry propagation, multiplication, halving, division by 10,000, tick multiples, fee minimum selection, quantization, zero handling, stop anchors and friction-bps precision.
+
+Additional local probes included:
+
+| Shape | Required precision | Oracle discrepancies |
+|---|---:|---:|
+| `1e100` quantities and mids, micro spread | 380 | 0 |
+| `1e-100` quantities and micro mids | 372 | 0 |
+| 50-digit coefficients, adjusted exponent 100 | 923 | 0 |
+| `1e-100` quantities and mids, zero price costs | 363 | 0 |
+
+All four cases passed independent Fraction comparisons, component reconciliation, sensitivity-cell comparisons and report serialization/read-back. Minimum commission `1.005` rounded to `1.01`.
+
+Three tested friction-bps quotients were exact. The remaining quotient satisfied the absolute `1e-12` tolerance.
+
+A 10,000-row batch containing 2,500 repetitions of each extreme case matched independently calculated Fraction totals for gross, friction and net.
+
+No current production-path monetary defect demonstrated.
+
+### 2. Conservation and reconciliation guards
+
+`core/ledger.py:207–236,345–375`; `core/stops.py:174–190`.
+
+Confirmed separate reconciliation arithmetic, reverse component summation and batch total conservation measurement.
+
+The forced-precision probe established that these checks can detect some calculation errors. S01 documents their remaining coverage limitation.
+
+### 3. Validation identity cache
+
+`validation.py:392–443`.
+
+Passed both supplied identity-cache regressions:
+
+- A `dataclasses.replace` trade with an invalid exit formation was revalidated and rejected.
+- Numerically equal `1.5E-100` and the 60-coefficient-digit representation with exponent `-159` received different validation outcomes as required.
+
+A deliberate `object.__setattr__` mutation of an already-validated frozen trade to quantity `-1` bypassed revalidation. This requires explicitly breaking the immutable-object contract. I classify it as an API caveat outside normal supported usage, with no additional release finding.
+
+### 4. Integer-pair fill validation
+
+`validation.py:319–390,462–503`; `core/rounding.py:41–65`.
+
+The supplied deterministic 400-case comparison against Fraction passed.
+
+An additional 96-case combination probe covered LONG/SHORT, both stop anchors, ticks `0`, `1`, `50`, `100`, zero spread, adverse exactly one and a 50-digit near-boundary spread. All 51 accepted combinations passed Fraction acceptance and completed calculation.
+
+No parse-accept/calculate-fail divergence observed.
+
+### 5. Lexical grammar and writer compatibility
+
+`validation.py:51,136–169`; `io/json_io.py:66–94`.
+
+The parser/schema comparisons passed. Decimal serialization uses normalized fixed-point strings and removes insignificant fractional zeros.
+
+All four extreme reports serialized and parsed back to their original ledger values. No incompatibility was reproduced in examples or Goldens.
+
+### 6. UI exponent shifting
+
+`ui/components.py:101–165,172–217`.
+
+The original R02 reproduction and 50-digit percent conversion passed.
+
+A 50-digit percentage with adjusted exponent `-100` produced an exact fraction with stored exponent `-151`. Core validation rejected the result because its adjusted exponent was `-102`, outside the numeric contract. A corresponding adjusted-exponent `-98` percentage produced an accepted fraction with exponent `-149`.
+
+Valid trade-to-state-to-trade round trips preserved equality.
+
+### 7. Rename transaction
+
+`io/json_io.py:258–338`.
+
+Verified simulated backup failure, second installation failure, duplicate destinations, cross-directory operation and successful cleanup.
+
+S02 and S03 cover secondary failures. Unique backup names use `mkstemp`, although the subsequent unlink releases the reservation before replacement. Actual collision behavior and physical filesystem operations were not independently exercised.
+
+### 8. Performance-related correctness
+
+`core/prices.py:75–96,398–405,524–555`; `core/fees.py:104–156`; `core/rounding.py:41–65`.
+
+Value-based bound caching normalizes insignificant trailing zeros. Representation-sensitive input validation is separately keyed by identity.
+
+Ambient precision probes at 6, 28 and 500 retained the same monetary net of `8.99` and restored the original precision. Nonterminating friction-bps output retained more digits under the 500-digit context, consistent with the existing never-narrow precision behavior.
+
+The new context helper leaves Decimal `Inexact` and `Rounded` flags set in the caller's context. This is observable to programmatic consumers. No resulting monetary discrepancy was demonstrated.
+
+### Additional regression evidence
+
+| Test group | Result |
+|---|---:|
+| FIX-T011-6 through FIX-T011-9 regression tests excluding filesystem-dependent tests | 116 passed |
+| Fraction Oracle and selected fees, ledger, prices, rounding, sensitivity, stops, validation and FL-A suites | 258 passed |
+| **Total automated tests executed successfully** | **374 passed** |
+
+Five tests from the fix-specific module were deselected because they require writable temporary directories. Equivalent core CLI and transaction scenarios were exercised with the local mocks described above.
+
+## COVERAGE
+
+- **Candidate confirmed:** `ccff16a6564ddf997aed00b4199179c3b630ca3e`.
+- **Previous review:** Loaded `evidence/review/REVIEW_REPORT_REREVIEW.md`.
+- **Frozen specifications:** Loaded `PROJECT_BOOK.md` and `IMPLEMENTATION_PLAN.md`, with focused inspection of BOOK §§6–7 and §11 and PLAN §5.3.
+- **Review packs:** Programmatically read all 20 packs, `REVIEW_PACK_01.md` through `REVIEW_PACK_20.md`. Verified their embedded source lines against the working files, SHA-256 values against the inventory, and complete line coverage across all 74 inventory files, totaling 17,862 lines.
+- **Fix diff:** Loaded and enumerated the complete `git diff c6fddd8..ccff16a`, covering all 17 changed files. Performed focused source inspection of the calculation graph, validation, transaction, UI conversion, CLI, benchmark, schemas and regression tests.
+
+**Coverage qualification:** The complete pack and diff processing included automated content and integrity checks. I did not manually inspect every individual line of every pack. Physical filesystem transaction tests, browser gates V10–V11 and the complete release verifier V14 were not rerun. The read-only sandbox prevented writable `/tmp` fixtures, and the approval request failed. No repository files were modified by this review.
+
+**Release assessment:** All six historical reproductions are closed under the exercised conditions. No open P0 or P1 defect was demonstrated. The remaining work comprises one P2 guard-strengthening task and two P3 export robustness tasks.

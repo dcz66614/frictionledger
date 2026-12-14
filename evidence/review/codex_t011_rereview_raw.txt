@@ -1,0 +1,281 @@
+VERDICT: P0=3 P1=1 P2=1 P3=1
+
+## F01 OPEN [P0]
+
+**Evidence:** `src/frictionledger/core/prices.py:47-70` sizes precision using coefficient lengths, operand exponent span and 30 digits of headroom. This is insufficient for some accepted products. `core/ledger.py:161-185` detects certain conservation failures but raises an unhandled `RuntimeError`.
+
+**Local behavioral test:** The original `1.23456789` quantity/multiplier regression passed. A second test using FL-A with quantity and multiplier `1e40`, entry mid `1e40`, exit mid `2e40`, zero spread/slippage, zero notional rates and entry fixed commission `0.01` passed parsing but raised `RuntimeError: internal error: conservation gross_pnl - net_pnl == total_friction violated`. Expected gross P&L `1e120`, friction `0.01`, and exact subtraction.
+
+## F02 CLOSED
+
+**Evidence:** `core/prices.py:188-208` forms the raw fill inside the widened context. `core/rounding.py:42-58` determines tick multiples using exact arithmetic.
+
+**Local behavioral test:** `tests/unit/test_precision.py:130-159` passed. Entry mid `100.00000000000000000000000001`, tick `0.01`, zero spread/slippage produced `100.01`. Exact tick and SELL boundary cases also passed.
+
+## F03 CLOSED
+
+**Evidence:** `core/fees.py:94-107,131-141` widens intermediate arithmetic and applies currency rounding once.
+
+**Local behavioral test:** `test_f03_raw_fee_a_hair_below_half_rounds_down` preserved `0.0049999999999999999999999999999` and returned `0.00`. Exact-half and product-boundary regressions passed.
+
+## F04 CLOSED
+
+**Evidence:** `core/fees.py:47-78` sizes quantization precision from the amount. `cli.py:137-145` handles Decimal exceptions.
+
+**Local behavioral test:** Both mids `1e60` produced total friction `4e58`. Fixed commission `1e26` produced entry commission `100000000000000000000000000.50`. Calling `cli.main` with the large-mid trade supplied through a mocked local loader returned exit code `0` and printed the expected summary.
+
+The separate conservation exception in F01 remains unresolved.
+
+## F05 CLOSED
+
+**Evidence:** `validation.py:311-357,359-433` checks formed prices and final tick-rounded fills using Fraction arithmetic. `app.py:274-280` handles calculation input errors.
+
+**Local behavioral test:** FL-A with tick `101` was rejected during parsing. The selected-stop invalid-fill regression passed. An additional 48-case LONG/SHORT, anchor, tick and slippage matrix produced 28 validation rejections and 20 successful calculations, with no calculation failure among accepted cases.
+
+## F06 CLOSED
+
+**Evidence:** `ui/components.py:496-525` preserves the selected stop and isolates calculation failure in the comparison anchor. `app.py:368-392` consumes those separate results.
+
+**Local behavioral test:** Both mids `1.1`, tick `1`, zero costs and stop `0.5` anchored to `ENTRY_FILL` produced selected anchor price `2` and exit fill `1`. The `ENTRY_MID` comparison was marked unavailable without aborting the selected calculation.
+
+## F07 CLOSED
+
+**Evidence:** `validation.py:334-356`, `core/prices.py:196-203` and `tests/oracle/fraction_oracle.py:169-177` evaluate the formed price for positivity.
+
+**Local behavioral test:** Entry spread `20` under QUOTE_WIDTH and slippage `9990` produced BUY fill `200`. Slippage `19990` produced `300`. Corresponding invalid SELL cases were rejected. The Oracle agreement regression passed.
+
+## F08 CLOSED
+
+**Evidence:** `core/ledger.py:281-286` enforces `MAX_BATCH_TRADES` before calculating rows.
+
+**Local behavioral test:** `test_f08_core_calculate_batch_enforces_limit` rejected 10,001 trades. `test_f08_core_calculate_batch_at_limit_ok` accepted 10,000. The independent benchmark also completed three 10,000-row calculations.
+
+## F09 OPEN [P2]
+
+**Evidence:** `validation.py:124-146,290` rejects JSON numeric Decimal fields and explicit null stops. However, it strips whitespace and removes leading exponent zeros before checking exponent length. `examples/schema/trade.schema.json:40-45` requires a stricter lexical representation.
+
+**Local behavioral test:** The original integer quantity `10` and null-stop regressions passed. I also compared `parse_trade` with `jsonschema.Draft202012Validator`:
+
+| Quantity | Runtime | Published schema |
+|---|---|---|
+| `10` as JSON integer | Reject | Reject |
+| `"10"` | Accept | Accept |
+| `" 10 "` | Accept | Reject |
+| `"1e0001"` | Accept | Reject |
+
+The original examples are fixed, but runtime acceptance still exceeds the published schema.
+
+## F10 CLOSED
+
+**Evidence:** `tests/oracle/parity_lib.py:164-218` requires exact equality for terminating Golden values. `tests/oracle/test_parity.py:104-139,161-218` adds corruption detection, generated parity and conservation on all 1,000 generated cases and seven valid Goldens. FL-H is the rejection Golden.
+
+**Local behavioral test:** The full Oracle parity test module passed, including the deliberate `1e-13` corruption checks, generated parity, conservation, rejection Golden and mutation tests.
+
+**FL-E adjudication:** The treatment is faithful to PLAN §5.3. `tests/golden/FL-E.json:59` stores `"440000/10003"`, an exact rational reference with a nonterminating decimal expansion. The comparison requires both correct Decimal rounding at the returned precision and absolute error within `1e-12`. Terminating Decimal references retain zero tolerance.
+
+The passing generated suite does not establish sufficient precision for every accepted input, as demonstrated by F01 and R01.
+
+## F11 CLOSED
+
+**Evidence:** `core/ledger.py:230` stamps the version. `io/json_io.py:186-191,375-391` serializes and validates it. `io/csv_export.py:31-32,62-64` includes it on both leg rows. `examples/schema/report.schema.json:56,74-76` requires the calculation-version constant.
+
+**Local behavioral test:** All four single-trade examples and batch-100 calculated and round-tripped through report JSON with object equality. Batch-100 CSV contained 201 lines including its header. Missing and incorrect version rejection tests passed. UI report downloads returned both JSON and CSV.
+
+## F12 CLOSED
+
+**Evidence:** `validation.py:59-93,124-151` implements numeric bounds. `io/json_io.py:66-94` checks expanded serialization length before formatting. `core/sensitivity.py:96-115` validates sensitivity axes.
+
+**Local behavioral test:** Ordinary numeric boundary checks accepted `1e100`, `1e-100` and a 50-digit coefficient. They rejected `1e101`, `1e-101` and a 51-digit coefficient. The serialization guard rejected a Decimal exceeding its configured output length. The programmatic-trade bounds regression passed.
+
+This closure covers the implemented bounds and observed boundary behavior. I did not conduct resource-exhaustion testing or establish comprehensive resistance to adversarial inputs.
+
+## F13 OPEN [P3]
+
+**Evidence:** `io/json_io.py:258-293` prepares both files before replacing either and rejects duplicate destinations. The replacement phase still consists of separate `os.replace` operations without rollback.
+
+**Local behavioral test:** I used an in-memory mock of temporary-file preparation, replacement and cleanup. Injecting an error on the second replacement of two cross-directory outputs produced:
+
+```text
+dir1/a = new
+dir2/b = old
+```
+
+Expected both original outputs to remain intact if the combined operation failed. Duplicate destinations were rejected before replacement, and cleanup was attempted for both temporary paths.
+
+Preparation-phase robustness improved. Transactional dual-file replacement remains incomplete.
+
+## F14 CLOSED
+
+**Evidence:** `core/prices.py:210-217` and `core/rounding.py:100-103` explicitly normalize signed zero.
+
+**Local behavioral test:** Zero-cost BUY and SELL legs at mid `100`, tick `0.05`, returned rounding cost `0`, with `is_signed()` false. The standalone rounding-cost helper regression also passed.
+
+---
+
+## FINDING R01 [P0] Large accepted trades silently lose a booked commission
+
+**Anchor:** BOOK §6.3–§6.5, §11 V03.
+
+**Location:** `src/frictionledger/core/prices.py:47-70`; `src/frictionledger/core/ledger.py:161-186,292-314`.
+
+**Evidence:** Precision sizing accounts for the span of individual operands. The magnitude of a product can exceed this span substantially. A low-order commission can therefore disappear during friction summation.
+
+The conservation assertion cannot detect this when the same incorrect friction value feeds both net P&L and the assertion.
+
+**Local behavioral test:** Starting from FL-A, I applied these changes:
+
+```python
+d["quantity"] = d["multiplier"] = "1e40"
+
+for k in ["entry", "exit"]:
+    d[k]["mid_price"] = "1e40"
+    d["commission_" + k]["notional_rate"] = "0"
+
+d["commission_entry"]["fixed_per_order"] = "0.01"
+```
+
+The original spread and slippage were preserved.
+
+| Measurement | Result |
+|---|---:|
+| Selected precision | 92 digits |
+| Entry commission | 0.01 |
+| Expected total friction | 3 × 10¹¹⁷ + 0.01 |
+| Returned total friction | 3 × 10¹¹⁷ |
+| Exact Fraction difference | −1/100 |
+
+`calculate_batch` nevertheless returned a validation summary stating that conservation was verified exactly.
+
+**Impact:** An accepted trade can produce a report whose booked cost components exceed its reported friction. The error is silent. This is distinct from F01's exception path.
+
+The fix should derive precision from the exponent ranges of intermediate products and sums and independently verify component reconciliation using exact arithmetic.
+
+## FINDING R02 [P0] UI stop percentage conversion changes the executed stop price
+
+**Anchor:** BOOK §5.1, §6.2, §6.6, §7.2.
+
+**Location:** `ui/components.py:101-115,145,155-202`.
+
+**Evidence:** The stop percentage conversions still use ambient Decimal precision:
+
+```python
+return decimal_str(percent / Decimal(100))
+```
+
+The inverse conversion also uses ambient arithmetic. An accepted percentage can lose significant digits before reaching the widened core context.
+
+**Local behavioral test:** I used FL-A with both mids `100`, zero spread and slippage, tick `1`, and an `ENTRY_MID` stop. I compared direct core input with the UI state-to-trade conversion.
+
+| Measurement | Direct core | UI conversion |
+|---|---:|---:|
+| Percentage entered | 1.00000000000000000000000000001 | Same |
+| Fraction | 0.0100000000000000000000000000001 | 0.01 |
+| Stop exit fill | 98 | 99 |
+| Stop net P&L | −20.99 | −11.00 |
+
+The UI result differed by `9.99` in account currency.
+
+**Impact:** The same intended trade produces different stop execution and money results depending on the input surface. This is reproducible at ordinary prices and tick sizes. The conversion should preserve all accepted digits in both directions.
+
+## FINDING R03 [P1] V09 batch performance threshold fails on the candidate
+
+**Anchor:** BOOK §11 V09; `scripts/benchmark_10k.py:7-10,127-144`.
+
+**Location:** `src/frictionledger/core/ledger.py:106-123,281-292`; `src/frictionledger/core/prices.py:47-70,101-113`; `src/frictionledger/validation.py:311-357`.
+
+**Evidence:** The candidate repeatedly sizes Decimal contexts, validates trades and performs Fraction-based final-fill calculations. These operations are exercised for each batch row.
+
+**Local behavioral test:** I imported the repository benchmark generator, generated its 10,000 trades using its default seed, parsed them before timing, and timed three core `calculate_batch` calls with `time.perf_counter()`. No benchmark evidence files were written.
+
+| Run | Seconds |
+|---|---:|
+| 1 | 4.443 |
+| 2 | 3.223 |
+| 3 | 3.605 |
+| **Median** | **3.605** |
+| Frozen maximum | 3.000 |
+
+Load averages at benchmark start were `2.74`, `3.66`, `3.41`. Every run returned 10,000 rows.
+
+The median exceeded the threshold by approximately **20.2%**. This independently corroborates the supplied 5.22-second and 3.13-second measurements. I did not independently benchmark the earlier commit.
+
+**Impact:** V09 is unmet on the measured candidate. Shared-VM variability warrants controlled repeat measurements following optimization, but the existing measurements do not establish compliance. Under the supplied severity scale this is P1.
+
+Optimization should preserve the correctness fixes, particularly exact tick selection and final-fill validation.
+
+---
+
+## CHECKED AND CLEAN
+
+The following checks distinguish passing subareas from the unresolved findings.
+
+| Incremental area | Result | Tool evidence |
+|---|---|---|
+| 1. Precision sizing | **Not clean** | Original precision regressions passed. Large midpoint `1e100` with tick `1e-100` calculated and round-tripped. UI money formatting handled `1e60`. F01, R01 and R02 remain. |
+| 2. Numeric bounds | **Boundary checks passed** | Tested coefficient and adjusted-exponent boundaries, output serialization guard, programmatic trade validation and sensitivity axes. Sensitivity accepted `1e-100` and rejected `1e-101`. Exhaustive resource behavior was outside the review performed. |
+| 3. Final-fill validation | **Targeted checks passed** | Original zero-fill, selected-stop, BUY adverse and SHORT regressions passed. Additional 48-case matrix yielded 20 accepted calculations and 28 rejections. F01 independently disproves universal parse-success-to-calculate-success equivalence. |
+| 4. Oracle independence | **Clean on tested scope** | `fraction_oracle.py:42-44` imports Fraction and no main implementation. Its formed-price check follows §6.2. All eight mutations died in an independent invocation of `scripts/run_mutations.py`. |
+| 5. Contract changes | **Partially clean** | All example report round-trips passed. JSON and CSV calculation versions, UI download helpers and sensitivity CSV worked. F09 remains open for lexical schema mismatches. |
+| 6. Atomic export | **Not clean** | Mocked duplicate-target rejection passed. Cross-directory second-replacement failure left a mixed-generation pair. See F13. |
+| 7. Performance | **Failed** | Independent three-run median 3.605 seconds. See R03. |
+
+### Mutation results
+
+| Mutation | Result |
+|---|---|
+| M1 QUOTE_WIDTH halving removed | KILLED |
+| M2 PER_FILL_ADVERSE incorrectly halved | KILLED |
+| M3 Entry-only spread | KILLED |
+| M4 Exit-only commission | KILLED |
+| M5 SHORT signs inverted | KILLED |
+| M6 ENTRY_FILL uses entry mid | KILLED |
+| M7 Favourable slippage | KILLED |
+| M8 Reversed tick rounding | KILLED |
+
+### Local regression execution
+
+```text
+96 passed, 12 deselected in 5.21s
+```
+
+Executed using `.venv/bin/python`, with bytecode generation disabled, pytest capture disabled and the pytest cache provider disabled.
+
+The selected modules were:
+
+- `tests/unit/test_precision.py`
+- `tests/unit/test_fix_t011_235.py`
+- `tests/oracle/test_parity.py`
+
+The deselected tests included filesystem-dependent CLI/export fixtures and extreme-exponent resource tests. I supplemented the selected suite with the independent in-memory calculations, CLI invocation, schema comparisons, export mocks and timing measurements described above.
+
+## COVERAGE
+
+**Candidate:** `a37fc59`, confirmed by `git rev-parse --short HEAD`.
+
+**Review packs:** I programmatically read all 18 current review packs, `release/REVIEW_PACK_01.md` through `release/REVIEW_PACK_18.md`, and `release/REVIEW_INDEX.md`. I reconstructed the inventory from their file headers and checked the embedded source ranges and SHA-256 values against the workspace.
+
+| Coverage measurement | Result |
+|---|---:|
+| Packs processed | 18/18 |
+| Inventory files reconstructed | 73 |
+| Detected source-range mismatches | 0 |
+| Detected file-hash mismatches | 0 |
+| Fix-diff files | 24 |
+| Fix-diff lines processed | 3,308 |
+
+I also loaded `PROJECT_BOOK.md` (539 lines), `IMPLEMENTATION_PLAN.md` (679 lines), and `evidence/review/REVIEW_REPORT.md` (168 lines). I inspected the relevant frozen formulas, thresholds, original findings, changed functions and regression assertions. The pack and diff processing was programmatic, with targeted semantic inspection of the relevant implementation sections. It was not a manual line-by-line semantic review of every inventory file.
+
+The principal files inspected included:
+
+- `src/frictionledger/core/{prices,fees,ledger,rounding,stops,sensitivity}.py`
+- `src/frictionledger/{validation,models,cli}.py`
+- `src/frictionledger/io/{json_io,csv_export}.py`
+- `ui/components.py`, `ui/charts.py`, `app.py`
+- `tests/oracle/{fraction_oracle,parity_lib,test_parity}.py`
+- `tests/unit/test_precision.py`, `tests/unit/test_fix_t011_235.py`
+- `scripts/benchmark_10k.py`, `scripts/run_mutations.py`
+- `examples/schema/*.json`, example trades and Golden fixtures
+
+**Review limitations:** The workspace contained pre-existing changes under `release/` and `evidence/`. I used the current packs and separately examined the requested committed diff. The automatic approval mechanism rejected the request to run temporary-file fixtures outside the read-only sandbox, so rename failures were tested using mocks. Browser workflows, screenshot evidence, live filesystem failure behavior, comprehensive resource-exhaustion behavior and release-manifest verification were not independently exercised. No repository files were modified by this review.
+
+**Release recommendation: HOLD.** Eleven original findings are closed. F01, F09 and F13 remain open. R01 and R02 establish additional money-correctness failures, and R03 establishes an unmet frozen performance threshold.

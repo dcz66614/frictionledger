@@ -1,0 +1,46 @@
+You are an independent code reviewer doing an AUTHORIZED DEFENSIVE code review. Context first: this is our own project (P050 FrictionLedger, a local trading-cost calculator) at a frozen candidate commit, and this review is part of its pre-release quality gate. Your work is READ-ONLY analysis of the local copy plus small local behavioral test scripts that assert what the code returns. You are NOT interacting with any live service, NOT contacting any third party, and NOT modifying any file in the repository. If you find a defect, the outcome is a fix task for the maintainers so the defect gets corrected before release — that is the entire purpose.
+
+Repository (read-only): /home/hatch/workspace/p050-establishment/P050-FrictionLedger
+This is the SECOND RE-REVIEW. First re-review (base c6fddd8, report evidence/review/REVIEW_REPORT_REREVIEW.md) left: F01 [P0] OPEN (precision sizing ignored intermediate product magnitude; cross-scale sums rounded; legal input crashed CLI with a RuntimeError traceback), R01 [P0] (cross-scale 0.01 fee silently lost in friction sum while summary claimed "verified exactly"), R02 [P0] (UI stop percent conversion rounded at ambient 28-digit context; end-to-end money differed by 9.99), R03 [P1] (V09 performance gate FAIL, medians 5.22s/3.13s vs 3s threshold), F09 [P2] residual (parser accepted " 10 " and "1e0001" that the published schema rejects), F13 [P3] residual (dual export rename phase not transactional). Fix commit ccff16a (FIX-T011-6..9 + F13) claims all six closed. Current HEAD: ccff16a. Python venv: .venv/bin/python (run local behavioral test scripts with it; write scratch scripts under /tmp only).
+
+Use your tools: READ the review packs release/REVIEW_PACK_01.md .. release/REVIEW_PACK_20.md (full current source text; release/REVIEW_INDEX.md lists every file with SHA-256), READ the fix diff (`git diff c6fddd8..ccff16a` — 17 files; key files: src/frictionledger/core/prices.py (graph precision propagation), core/ledger.py (conservation + component-reconciliation guards), core/stops.py, core/fees.py, core/rounding.py, core/sensitivity.py, validation.py (lexical grammar, integer-pair fill check, identity validation cache), cli.py (internal-error fallback), io/json_io.py (rename transaction), ui/components.py (exponent-shift percent conversion), examples/schema/*.json, tests/unit/test_fix_t011_6789.py), READ the frozen specs PROJECT_BOOK.md and IMPLEMENTATION_PLAN.md, and RUN local behavioral test scripts to confirm or refute each closure. Do not just reason from this summary.
+
+Findings to adjudicate one by one (CLOSED or OPEN, each with a local behavioral test you ran):
+- F01 [P0] Repro: FL-A with quantity=multiplier=1e40, entry mid 1e40, exit mid 2e40, spread/slippage 0, entry fixed_per_order 0.01. Exact: gross 1e120, friction 0.01, net needs 123 digits. Pre-fix: RuntimeError traceback, CLI exit 1.
+- R01 [P0] Repro: quantity=multiplier=both mids=1e40, FL-A spread/slippage kept, notional_rate 0, entry fixed 0.01. Exact friction = 3e117 + 0.01 with component sum equal. Pre-fix: friction 3E+117 (0.01 silently lost), summary still claimed verified.
+- R02 [P0] Repro: stop percent input "1.00000000000000000000000000001" (29 sig digits). Exact fraction 0.0100000000000000000000000000001. End-to-end (mid 100, zero costs, tick 1, ENTRY_MID stop): direct core trigger 98.999...9900, exit_fill 98; pre-fix UI path trigger 99.00, fill 99.
+- R03 [P1] V09: 10,000-trade core calculate_batch median <= 3s (scripts/benchmark_10k.py). Fix claims medians 1.47-1.72s controlled, CPU time 1.36s. Re-run the official script yourself and report the median and machine load (uptime). Judge severity if your median exceeds 3s: distinguish code cost from shared-VM load (e.g. also report process CPU time).
+- F09 [P2] Parser vs published schema lexical agreement. Pre-fix mismatches: " 10 " and "1e0001" accepted by parser, rejected by schema. Fix claims parser tightened (no strip, exponent 0 or 1-3 digits no leading zero, whole-string anchor) and all three schemas carry the identical pattern. Test a lexical sample set against BOTH the parser (via quantity field) and the schema patterns (evaluate the pattern text from the schema JSON).
+- F13 [P3] Dual export atomicity. Fix claims rename-phase transaction with backups + rollback. Test by injecting a failure on the second install rename (mock os.replace) with and without pre-existing targets; assert old generation intact and no temp/backup leftovers.
+
+Incremental review of the fix diff — hunt for NEW defects the fixes may have introduced, anchored to BOOK §6 (formulas) and §11 (V01-V14 thresholds):
+1. Graph precision propagation (prices.py _Bound/trade_required_precision): is the bound derivation sound for every §6 node (add/sub carry, mul digit sums, halving, /10000, tick fill, quantize, max, zero-flag handling)? Any quantity whose exact digit count can exceed its bound (e.g. fee minimum/max interplay, stop trigger with loss_pct near 0.5, sensitivity cells, batch totals over 10,000 rows, friction_bps terminating-quotient exactness and 1e-12 accuracy at extreme magnitudes)? Run cross-scale probes beyond k=50 shapes the bounds allow (adjusted exponent up to 100, 50-digit coefficients, micro scales 1e-100).
+2. Guards (ledger/stops re-measure at precision+60): are conservation and component-reconciliation guards genuine checks, or can they pass tautologically? Does the batch guard cover totals as well as rows?
+3. Validation identity cache (validation.py): is identity-keyed caching sound? Probe dataclasses.replace revalidation, representation-sensitive bounds (Decimal("15"+"0"*58+"E-159") vs Decimal("1.5E-100")), and any path where a mutated or rebuilt trade skips checks. Assess the object.__setattr__ caveat severity.
+4. Integer-pair fill check replacing the Fraction check: equivalence to exact rational arithmetic for all §6.2 formations (SHORT, stop legs, tick boundaries, adverse exactly 1)? Any parse-accept/calculate-fail divergence?
+5. Lexical grammar change: any legitimate in-spec input now wrongly rejected (e.g. "1e001" style inputs in examples/goldens/UI state round-trips, report read-back of values the writer emits)? Do writer-emitted strings always satisfy the new grammar (decimal_str output shapes, exponent forms)?
+6. UI exponent-shift conversion: exactness at 50-digit percents, exponent-floor edge (percent whose fraction exponent < -150), display round-trip state_from_trade -> percent -> fraction identity.
+7. Rename transaction (json_io.atomic_write_many): failure modes — failure during backup phase, failure removing backups on success path, same target twice, cross-directory pairs, pre-existing backup-name collisions, leftover files.
+8. Performance changes: any correctness risk from skipping contexts when ambient precision suffices, lru_cache keyed by value (Decimal hash/equality across representations), or merged fee checks?
+
+Frozen anchors: BOOK §6.1-§6.6 formulas (spread conventions, fill formation + tick direction, per-leg costs, HALF_UP commissions, conservation, stop anchors), §7.2 numeric/output contract, §11 V01-V14 thresholds; PLAN §5.3 (Decimal main vs Decimal Golden exact; Fraction Oracle tolerance 1e-12).
+
+Severity scale: P0 wrong money math on plausible inputs / conservation violated / crash or runaway resources on valid input / frozen formula implemented incorrectly. P1 validation gap producing silently wrong reports, gate vacuity hiding a defect class, frozen acceptance threshold (V01-V14) not met. P2 narrow edge-case defect, misleading contract surface, test weakness not currently hiding a wrong result. P3 style/minor robustness.
+
+Output format (exactly this structure):
+1. First line: VERDICT: P0=<n> P1=<n> P2=<n> P3=<n>
+2. Then one block per finding F01, R01, R02, R03, F09, F13:
+   <id> CLOSED|OPEN [severity if OPEN]
+   Evidence: <what the fixed code does, file:line>
+   Local behavioral test: <script/inputs you ran, observed vs expected>
+3. Then one block per NEW finding (id S01, S02, ...):
+   FINDING S<nn> [P0|P1|P2|P3] <short title>
+   Anchor: <spec section>
+   Location: <file:line>
+   Evidence: <precise>
+   Local behavioral test: <script/inputs, observed vs expected>
+   Impact: <plain-language consequence>
+4. Then "CHECKED AND CLEAN" for incremental areas 1-8 with tool evidence.
+5. Then "COVERAGE" stating which packs/files you actually read.
+
+If you find zero open P0/P1, say so plainly in the VERDICT counts. Every CLOSED/OPEN call needs tool evidence. Do not modify any repository file.

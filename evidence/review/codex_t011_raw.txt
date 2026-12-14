@@ -1,0 +1,178 @@
+VERDICT: P0=4 P1=2 P2=5 P3=0
+
+FINDING F01 [P0] Decimal precision breaks exact conservation  
+Anchor: BOOK §6.5, PLAN §5.3, V03  
+Location: `src/frictionledger/core/prices.py:43-48`, `src/frictionledger/core/ledger.py:149-165,262-264`  
+Evidence: The arithmetic context guarantees only 28 significant digits. The batch report unconditionally states that conservation holds without checking the calculated rows.  
+Local behavioral test: Starting from FL-A, set `quantity="1.23456789"`, `multiplier="1.23456789"`, entry mid `"123.45678901"` and entry spread `"1.23456789"`. Observed:
+
+```text
+gross_pnl       -35.751849692251854839897421
+net_pnl         -36.25617247824264498771076898
+gross - net       0.50432278599079014781334798
+total_friction    0.5043227859907901478133479778
+```
+
+Expected exact equality. The batch validation summary nevertheless claims conservation holds.  
+Impact: Valid decimal inputs violate a mandatory accounting identity. The generated report incorrectly certifies the result.
+
+FINDING F02 [P0] Raw-price precision loss changes the tick selected  
+Anchor: BOOK §§6.2–6.3, V07  
+Location: `src/frictionledger/core/prices.py:76-78,124-140`, `src/frictionledger/core/rounding.py:40-53`  
+Evidence: The integer-ratio tick calculation receives a raw price that has already undergone Decimal context rounding. A price just above a tick can become exactly equal to that tick.  
+Local behavioral test: FL-A with entry mid `"100.00000000000000000000000001"`, entry spread and slippage `"0"`, tick `"0.01"`.
+
+```text
+                         Main       Fraction oracle
+BUY fill                 100.00     100.01
+Entry rounding cost      0          0.0999999999999999999999999
+```
+
+Impact: The ledger understates execution costs by an entire tick per unit for this accepted input.
+
+FINDING F03 [P0] Intermediate commission rounding changes HALF_UP results  
+Anchor: BOOK §6.4, PLAN §5.3  
+Location: `src/frictionledger/core/fees.py:62-67,91-93`  
+Evidence: Raw fee addition uses the 28-digit context before the explicit currency quantization. Intermediate rounding can move a fee onto the half-cent boundary.  
+Local behavioral test: FL-A with entry `fixed_per_order="0.0049999999999999999999999999999"`, entry `notional_rate="0"` and two currency decimals. The main implementation returned `0.01`. The independent Fraction oracle returned `0.00`. A separate control with exactly `0.005` correctly returned `0.01`.  
+Impact: A valid fee can be charged incorrectly by one currency increment.
+
+FINDING F04 [P0] Valid large commission raises an unhandled Decimal exception  
+Anchor: BOOK §6.4, §7.2, V13  
+Location: `src/frictionledger/core/fees.py:49-51`, `src/frictionledger/cli.py:115-127`  
+Evidence: Currency quantization needs sufficient precision for the complete coefficient, including currency decimal places. The implementation does not increase precision for the amount being quantized.  
+Local behavioral test: FL-A with entry `fixed_per_order="1e26"`. Parsing succeeded. Both direct calculation and the CLI calculation handler raised `decimal.InvalidOperation`. Expected a valid rounded commission under the published numeric contract.  
+Impact: Accepted finite decimal values can terminate calculation without a report or a structured input error.
+
+FINDING F05 [P1] Validation approves trades whose final fill is zero  
+Anchor: BOOK §6.2, §7.3, V07, V13  
+Location: `src/frictionledger/validation.py:210-233`, `src/frictionledger/cli.py:35-43`, `app.py:276`  
+Evidence: Validation checks the adverse rate and tick sign but does not evaluate the final tick-rounded fill. The CLI validation command only parses the trade. The UI calls `calculate_trade` outside its input-error handler.  
+Local behavioral test: FL-A with `tick_size="101"`. Using the CLI validation handler with the document supplied in memory produced `OK FL-A`, exit code `0`. Calculation raised:
+
+```text
+INVALID_INPUT: exit: tick rounding would drive the fill price non-positive (§6.2)
+```
+
+Expected validation to reject the same trade.  
+Impact: A user can receive successful validation for an uncalculable trade. The UI can also encounter an uncaught calculation error after accepting its inputs.
+
+FINDING F06 [P1] Unselected stop anchor can interrupt a valid UI calculation  
+Anchor: BOOK §§5.2, 6.6, V06, V11  
+Location: `app.py:357-365`  
+Evidence: The UI calculates both stop anchors in an unguarded dictionary comprehension, even when the selected anchor has already produced a valid ledger.  
+Local behavioral test: FL-A with both mids `"1.1"`, all spreads and slippage `"0"`, tick `"1"`, stop loss `"0.5"` and selected anchor `ENTRY_FILL`. The selected calculation returned:
+
+```text
+anchor_price       2
+stop_trigger_mid   1.0
+exit_fill_price    1
+net_pnl_at_stop    -10.02
+```
+
+The additional `ENTRY_MID` calculation executed by the UI raised `INVALID_INPUT` because its exit fill rounded to zero.  
+Impact: A valid selected stop calculation can be interrupted by an unavailable comparison. The underlying core calls were reproduced directly. Browser execution was unavailable.
+
+FINDING F07 [P2] BUY-side validation rejects a positive fill  
+Anchor: BOOK §6.2  
+Location: `src/frictionledger/validation.py:229-234`, `tests/unit/test_validation.py:141-147`, `tests/oracle/fraction_oracle.py:239`  
+Evidence: Validation applies `adverse >= 1` to both directions. The specified equation permits a positive BUY fill at that rate. The oracle and an existing validation test reproduce the same assumption.  
+Local behavioral test: FL-A with entry slippage `"9990"` and the existing quote-width spread `"20"`. The resulting entry adverse rate is exactly `1`. Parsing rejected the entry. Calling `raw_fill_price(Decimal(100), OrderSide.BUY, Decimal(1))` returned `200`.  
+Impact: The implementation rejects an input that satisfies the frozen positive-fill formula. The independent oracle cannot expose this shared restriction.
+
+FINDING F08 [P2] Core batch API bypasses the 10,000-trade cap  
+Anchor: BOOK FR09, §7.2, §9.3  
+Location: `src/frictionledger/core/ledger.py:243-250`, `src/frictionledger/io/json_io.py:122-134`  
+Evidence: The JSON parser and I/O wrapper enforce the limit. The core batch function directly calculates every supplied trade.  
+Local behavioral test:
+
+```python
+trade = parse_trade(fl_a)
+report = core.ledger.calculate_batch([trade] * 10001)
+print(report.trade_count)
+```
+
+Observed `10001`. Expected `INVALID_INPUT` under the batch limit.  
+Impact: Programmatic callers receive different enforcement depending on which batch API they import.
+
+FINDING F09 [P2] Runtime parser accepts values outside the published schema  
+Anchor: BOOK §7.2, V13  
+Location: `src/frictionledger/validation.py:52-53,180`, `examples/schema/trade.schema.json:38-46,180-187`  
+Evidence: The parser converts JSON integers to Decimal and treats an explicitly null stop as absent. The published schema requires decimal strings and an object when `stop` is present.  
+Local behavioral test: Independently changed FL-A to `quantity=10` as a JSON integer and `stop=null`. Both parsed successfully and calculated total friction `4.00`. Both documents violate the corresponding schema types.  
+Impact: Validation success depends on whether consumers use the published schema or the application parser.
+
+FINDING F10 [P2] Golden parity and conservation checks do not fully enforce the frozen thresholds  
+Anchor: PLAN §§5.3, 9.2, BOOK V01–V03  
+Location: `tests/oracle/test_parity.py:85-98,134-144,184-188`, `tests/oracle/parity_lib.py:51-65,89-90`  
+Evidence: Golden expected values are compared exactly against the Fraction oracle. Main monetary totals and friction bps use the oracle tolerance. The exact conservation property runs over only 200 generated cases, while parity runs over 1,000.  
+Local behavioral test: In memory, changed the FL-D main result's `friction_bps` from its exact Golden value `72.65` by `1e-13`. The parity comparator returned:
+
+```text
+([], Fraction(1, 10000000000000))
+```
+
+The discrepancy passed the comparator. I also independently checked conservation across all 1,000 seeded cases and observed zero failures in that population. F01 demonstrates a valid case outside it.  
+Impact: The existing gates can miss Decimal Golden differences and do not apply the exact conservation assertion to the entire required generated population.
+
+FINDING F11 [P2] Calculation version is absent from individual report rows  
+Anchor: BOOK §7.2, V13  
+Location: `src/frictionledger/io/json_io.py:134-136,171-186`, `src/frictionledger/core/ledger.py:257-265`  
+Evidence: The I/O wrapper places the calculation version in the report-level `validation_summary`. Individual serialized rows omit it. The direct core batch report also omits the version from its summary.  
+Local behavioral test: Inspected the serialized FL-A row keys:
+
+```text
+trade_id, spread_convention, gross_pnl, total_friction,
+net_pnl, friction_bps, entry_ledger, exit_ledger
+```
+
+The wrapper summary contained `calculation_version=frictionledger.calc/v1`. The core summary contained no version.  
+Impact: An extracted trade row loses the calculation version required by the frozen output contract. The report schema and implementation need a coordinated correction.
+
+## CHECKED AND CLEAN
+
+1. **Double-spread semantics** — FL-A, FL-C, the seeded parity run and production-side mutations M1–M3 confirmed the normal half-width and full-per-fill calculations. UI convention text agrees with the formulas.
+2. **Both-leg commissions** — Fee and ledger unit tests passed. FL-D independently exercised different entry and exit commission totals. Precision exceptions are recorded in F03–F04.
+3. **Tick rounding** — Direction, exact ticks, oversized ticks and separate rounding-cost unit tests passed. F02 and F05 cover remaining defects.
+4. **Stop trigger/fill separation** — Stop tests passed. The FL-D-stop CLI calculation printed trigger `99`, exit fill `98.8515` and net `-13.975`. UI source uses distinct rows. See F06.
+5. **Decimal precision and HALF_UP** — Confirmed explicit `ROUND_HALF_UP`, the currency quantum and Decimal arithmetic. Boundary tests exposed F01–F04. Resource-exhaustion probing was excluded.
+6. **Float leakage** — AST inspection found no explicit `float()` calls in core or I/O. JSON floats were rejected. CSV uses `decimal_str`. Four Plotly display conversions occur in `ui/charts.py:80,125-127`.
+7. **Input validation** — Validation tests passed for ordinary range restrictions. Direct tests rejected floating quantity, NaN, Infinity, unknown fields and wrong schema. Exceptions are documented in F05 and F07–F09.
+8. **Oracle independence** — The Fraction oracle imports no production computation functions. Seed `20261129` generated 491 LONG and 509 SHORT cases, including 453 stops. All 1,000 parity cases passed. See F07 and F10.
+9. **UI formula duplication** — Inspected `app.py`, `ui/components.py` and `ui/charts.py`. Calculation paths delegate to core APIs. Percentage conversion and display rounding remain in UI helpers. F06 concerns comparison handling.
+10. **Offline behavior** — Inspected application imports and Streamlit configuration. Telemetry is disabled and binding is loopback-only. Existing browser evidence records zero external requests. I did not independently rerun the browser probe.
+11. **Error handling** — A batch with one zero-quantity trade returned exit code `2` with the indexed field error and zero export calls. The two export operations are independently committed, so a simulated second-export failure left the first export completed. See F04–F06.
+12. **Determinism** — Both hash-stability integration tests passed, including 100 repetitions of batch JSON and CSV. An independent 100-run FL-A calculation produced one unique SHA-256.
+
+## COVERAGE
+
+**Candidate:** `93b4fb24aa7f671f19740f673f58fc23f850a7a6`, confirmed with `git rev-parse HEAD`.
+
+**Review material:** Read `release/REVIEW_INDEX.md`, processed all 15 review packs from `REVIEW_PACK_01.md` through `REVIEW_PACK_15.md`, and checked packed source ranges against the corresponding local file contents and SHA-256 values. Processed both frozen specification documents and inspected applicable clauses directly.
+
+The inventory covers application and Streamlit configuration, examples, schemas, dependency declarations, release scripts, core calculations, models, validation, CLI, JSON/CSV I/O, Golden fixtures, Fraction oracle, integration and unit tests, and UI helpers. Detailed manual inspection concentrated on calculation, validation, acceptance and presentation paths. Large fixtures and ancillary files received programmatic coverage rather than line-by-line manual inspection.
+
+**Execution evidence:**
+
+| Gate | Observed result |
+|---|---|
+| V01 | Seven valid Golden cases and one invalid-input fixture passed existing tests. F10 qualifies exactness. |
+| V02 | 1,000 seeded parity cases passed. |
+| V03 | 1,000 seeded cases conserved independently. F01 reproduced outside the generator. |
+| V04 | Spread convention checks passed. |
+| V05 | LONG/SHORT symmetry checks passed. |
+| V06 | Core stop tests passed. F06 affects UI comparison. |
+| V07 | Existing tick tests passed. F02 and F05 reproduced. |
+| V08 | All eight scripted oracle mutations detected. All eight equivalent in-memory production mutations independently detected. |
+| V09 | 10,000 generated trades calculated in approximately 0.979 seconds in one local run, excluding parsing. |
+| V10 | Configuration and existing zero-external-request evidence inspected. Live probe not rerun. |
+| V11 | Five screenshot SHA-256 values matched the existing browser evidence manifest. Browser flow not rerun. |
+| V12 | Both 100-run hash integration tests passed. |
+| V13 | CLI and schema checks identified F04, F05, F09 and F11. |
+| V14 | Existing verifier passed 12/12 checks. It explicitly excludes the final manifest, release checksums and source archive, which were absent. Final delivery integrity remains unverified. |
+
+**Mutation witnesses:** M1 FL-A, M2 FL-C, M3 FL-A, M4 FL-A, M5 FL-B, M6 FL-G, M7 FL-A and M8 FL-E. The production-side checks used temporary in-memory function replacements. M8 was detected by the negative-rounding-cost invariant.
+
+**Test execution:** 248 selected unit/oracle tests and two hash-stability integration tests passed using `.venv/bin/python`. The read-only sandbox prevented temporary-directory-dependent tests from collecting. Automatic approval failed for the expanded test run requiring temporary storage. No repository files were modified.
+
+**Release recommendation:** Hold the candidate pending correction and regression testing of F01–F06. Final delivery integrity also requires verification when the release artifacts are available.
